@@ -338,6 +338,28 @@
     .brand h1{white-space:normal}
     .legend{margin-left:0}
   }
+
+  /* ---------- Datos generales ---------- */
+  .gen{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:18px}
+  .gen-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .gen-head h2{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+  .gen-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+  .gen-grid div{background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:6px 10px}
+  .gen-grid dt{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim)}
+  .gen-grid dd{font-size:13px;font-weight:500;white-space:pre-line}
+  .gen-empty{color:var(--muted);font-size:13px}
+  .meta.stack{grid-template-columns:1fr}
+  .detail-meta.c3{grid-template-columns:repeat(3,1fr)}
+  .thumb-item{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .thumb-item .thumb{aspect-ratio:1}
+  .thumb-item select{
+    width:100%;background:var(--panel);border:1px solid var(--border);border-radius:7px;
+    padding:4px 4px;font-size:11.5px;outline:none;color:var(--text);
+  }
+  .thumb-item select:focus{border-color:var(--accent)}
+  .detail-photos figure{margin:0}
+  .detail-photos figcaption{font-size:11.5px;color:var(--muted);margin-top:4px}
+  @media (max-width:760px){ .detail-meta.c3{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -387,6 +409,14 @@
 
   <!-- ============ PESTAÑA 1: FICHAS ============ -->
   <section class="view active" id="view-fichas">
+    <section class="gen" id="genPanel">
+      <div class="gen-head">
+        <h2>Datos generales de la inspección</h2>
+        <button type="button" class="btn" id="btnGen"><svg><use href="#i-edit"/></svg>Editar</button>
+      </div>
+      <dl class="gen-grid" id="genGrid"></dl>
+    </section>
+
     <div class="stats">
       <div class="stat"><div class="bar"></div><div><b id="stTotal">0</b><span>Fichas registradas</span></div></div>
       <div class="stat leve"><div class="bar"></div><div><b id="stLeve">0</b><span>Leve · riesgo bajo</span></div></div>
@@ -461,9 +491,25 @@
       </div>
 
       <div class="field">
+        <label for="fElemento">Elemento estructural afectado <span class="req">*</span></label>
+        <select id="fElemento"></select>
+        <input type="text" id="fElementoOtro" placeholder="Indica el elemento afectado…" style="display:none" maxlength="80">
+      </div>
+
+      <div class="field">
+        <label for="fUbicacion">Ubicación del daño <span class="req">*</span></label>
+        <input type="text" id="fUbicacion" maxlength="140" placeholder="Ej.: Piso 2, eje B-3, cara norte (o coordenadas)">
+      </div>
+
+      <div class="field">
         <label for="fTipo">Tipología de daño <span class="req">*</span></label>
         <select id="fTipo"></select>
         <input type="text" id="fTipoOtro" placeholder="Describe la tipología de daño…" style="display:none" maxlength="80">
+      </div>
+
+      <div class="field">
+        <label for="fExtension">Extensión del daño <span class="req">*</span></label>
+        <input type="text" id="fExtension" maxlength="140" placeholder="Ej.: 1.2 m de longitud × 0.3 mm de ancho · área ≈ 0.5 m²">
       </div>
 
       <div class="field">
@@ -482,6 +528,7 @@
 
       <div class="field">
         <span class="lab">Fotografías (1 a 4) <span class="req">*</span></span>
+        <span class="seg-note">Cada daño debe incluir una foto general, una de detalle y una con escala de referencia (regla o cinta métrica). Etiqueta cada foto abajo.</span>
         <div class="drop" id="drop">
           <svg><use href="#i-image"/></svg>
           <div>Haz clic o arrastra las fotos aquí</div>
@@ -494,6 +541,49 @@
     <div class="modal-foot">
       <button type="button" class="btn" data-close>Cancelar</button>
       <button type="submit" class="btn primary" id="btnSave">Guardar ficha</button>
+    </div>
+  </form>
+</div>
+
+<!-- ============ MODAL: DATOS GENERALES ============ -->
+<div class="modal-bg" id="mdGeneral">
+  <form class="modal" id="genForm" novalidate>
+    <div class="modal-head">
+      <h2>Datos generales de la inspección</h2>
+      <button type="button" class="icon-btn" data-close><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="gNombre">Nombre del proyecto</label>
+        <input type="text" id="gNombre" maxlength="140">
+      </div>
+      <div class="field">
+        <label for="gUbicacion">Ubicación de la estructura</label>
+        <input type="text" id="gUbicacion" maxlength="160" placeholder="Dirección, bloque o coordenadas">
+      </div>
+      <div class="field">
+        <label for="gIntegrantes">Integrantes del grupo</label>
+        <textarea id="gIntegrantes" maxlength="500" placeholder="Un integrante por línea"></textarea>
+      </div>
+      <div class="field">
+        <label for="gTipo">Tipo de estructura</label>
+        <input type="text" id="gTipo" maxlength="140" placeholder="Ej.: pórticos de concreto reforzado, edificio de 4 pisos">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="gUso">Uso de la estructura</label>
+          <input type="text" id="gUso" maxlength="100" placeholder="Ej.: Académico">
+        </div>
+        <div class="field">
+          <label for="gEdad">Edad aproximada</label>
+          <input type="text" id="gEdad" maxlength="60" placeholder="Ej.: 25 años">
+        </div>
+      </div>
+      <span class="seg-note">La fecha de inspección se registra en cada ficha técnica.</span>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close>Cancelar</button>
+      <button type="submit" class="btn primary" id="btnGenSave">Guardar datos</button>
     </div>
   </form>
 </div>
@@ -578,12 +668,32 @@ const MAP_MAX_DIM       = 2200;
 const MAP_MAX_CHARS     = 900000;
 
 const TIPOLOGIAS = [
+  "Fisuras",
+  "Grietas",
   "Agrietamiento",
+  "Desprendimiento",
   "Delaminación",
   "Corrosión del acero de refuerzo",
+  "Eflorescencia",
   "Humedad y filtraciones",
+  "Exposición del refuerzo",
+  "Segregación",
+  "Hormigueros",
   "Deficiencias constructivas"
 ];
+const ELEMENTOS = [
+  "Columna",
+  "Viga",
+  "Losa de entrepiso",
+  "Losa de cubierta",
+  "Muro estructural",
+  "Muro no estructural (mampostería)",
+  "Escalera",
+  "Voladizo / balcón",
+  "Cimentación",
+  "Fachada / elemento de cierre"
+];
+const TIPOS_FOTO = ["Foto general", "Foto de detalle", "Foto con escala"];
 const OTRO = "__otro";
 const NIVELES = {
   "Leve":     { cls:"leve",     riesgo:"Riesgo bajo",  color:"#3fb950" },
@@ -606,7 +716,8 @@ const state = {
   addPinMode: false,
   pendingPin: null,        // {x,y}
   detailPinId: null,
-  detailFichaId: null
+  detailFichaId: null,
+  general: null
 };
 
 /* ==========================================================================
@@ -770,7 +881,13 @@ function filteredFichas(){
   return state.fichas
     .filter(f => !state.filtroTipo   || tipoKey(f) === state.filtroTipo)
     .filter(f => !state.filtroBloque || f.bloque === state.filtroBloque)
-    .filter(f => !q || norm([codeOf(f), "bloque " + f.bloque, f.tipologia, f.nivel, nivelInfo(f.nivel).riesgo, fmtFecha(f.fecha), f.observaciones].join(" ")).includes(q));
+    .filter(f => !q || norm([codeOf(f), "bloque " + f.bloque, f.tipologia, f.nivel, nivelInfo(f.nivel).riesgo, fmtFecha(f.fecha), f.elemento, f.ubicacion, f.extension, f.observaciones].join(" ")).includes(q));
+}
+
+function extraMetaHTML(f, cls){
+  const items = [["Elemento", f.elemento], ["Ubicación", f.ubicacion], ["Extensión", f.extension]].filter(([, v]) => v);
+  if(!items.length) return "";
+  return `<dl class="${cls}">${items.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
 }
 
 function mosaicHTML(fotos){
@@ -810,6 +927,7 @@ function renderFichas(){
           <div><dt>Bloque</dt><dd>${esc(f.bloque)}</dd></div>
           <div><dt>Nivel</dt><dd>${esc(f.nivel)}</dd></div>
         </dl>
+        ${extraMetaHTML(f, "meta stack")}
         ${f.observaciones ? `<p class="obs">${esc(f.observaciones)}</p>` : ""}
         <div class="card-actions">
           <span class="pin-info"><svg><use href="#i-pin"/></svg>${nPins ? `${nPins} pin${nPins>1?"s":""} en el mapa` : "Sin ubicar en el mapa"}</span>
@@ -825,6 +943,8 @@ function fillTipoSelects(){
   const opts = TIPOLOGIAS.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
   $("#filterTipo").innerHTML = `<option value="">Todas las tipologías</option>${opts}<option value="${OTRO}">Otras (texto libre)</option>`;
   $("#fTipo").innerHTML = `<option value="" disabled selected>Selecciona una tipología…</option>${opts}<option value="${OTRO}">Otra (escribir)…</option>`;
+  const elOpts = ELEMENTOS.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+  $("#fElemento").innerHTML = `<option value="" disabled selected>Selecciona el elemento…</option>${elOpts}<option value="${OTRO}">Otro (escribir)…</option>`;
 }
 
 /* ==========================================================================
@@ -844,18 +964,27 @@ function openForm(id=null){
   } else {
     $("#fTipo").selectedIndex = 0; $("#fTipoOtro").style.display = "none"; $("#fTipoOtro").value = "";
   }
+  if(f?.elemento){
+    if(ELEMENTOS.includes(f.elemento)){ $("#fElemento").value = f.elemento; $("#fElementoOtro").style.display = "none"; $("#fElementoOtro").value = ""; }
+    else { $("#fElemento").value = OTRO; $("#fElementoOtro").style.display = ""; $("#fElementoOtro").value = f.elemento; }
+  } else {
+    $("#fElemento").selectedIndex = 0; $("#fElementoOtro").style.display = "none"; $("#fElementoOtro").value = "";
+  }
+  $("#fUbicacion").value = f?.ubicacion || "";
+  $("#fExtension").value = f?.extension || "";
   if(f?.nivel) $(`#nv-${nivelInfo(f.nivel).cls}`).checked = true;
   $("#fObs").value = f?.observaciones || "";
-  state.formPhotos = (f?.fotos || []).map(data => ({ data }));
+  state.formPhotos = (f?.fotos || []).map((data, i) => ({ data, tipo: (f.fotosTipo || [])[i] || "" }));
   renderThumbs();
   openModal("mdForm");
 }
 
 function renderThumbs(){
-  $("#thumbs").innerHTML = state.formPhotos.map((p, i) => p.loading
-    ? `<div class="thumb loading"><div class="spinner"></div></div>`
-    : `<div class="thumb"><img src="${p.data}" alt=""><span class="kb">${kb(p.data.length)}</span><button type="button" data-rm="${i}" title="Quitar">×</button></div>`
-  ).join("");
+  $("#thumbs").innerHTML = state.formPhotos.map((p, i) => {
+    if(p.loading) return `<div class="thumb-item"><div class="thumb loading"><div class="spinner"></div></div></div>`;
+    const opts = TIPOS_FOTO.map(t => `<option value="${esc(t)}"${p.tipo === t ? " selected" : ""}>${esc(t)}</option>`).join("");
+    return `<div class="thumb-item"><div class="thumb"><img src="${p.data}" alt=""><span class="kb">${kb(p.data.length)}</span><button type="button" data-rm="${i}" title="Quitar">×</button></div><select data-tipo="${i}"><option value=""${p.tipo ? "" : " selected"}>Tipo de foto…</option>${opts}</select></div>`;
+  }).join("");
   const full = state.formPhotos.length >= MAX_PHOTOS;
   $("#drop").style.display = full ? "none" : "";
 }
@@ -872,6 +1001,7 @@ async function addPhotos(files){
     try {
       slots[i].data = await compressImage(file, PHOTO_MAX_DIM, PHOTO_MAX_CHARS);
       slots[i].loading = false;
+      slots[i].tipo = TIPOS_FOTO[state.formPhotos.indexOf(slots[i])] || "";
     } catch(e){
       state.formPhotos.splice(state.formPhotos.indexOf(slots[i]), 1);
       toast(`No se pudo procesar “${file.name}”: ${e.message}`, "err");
@@ -888,20 +1018,28 @@ async function saveFicha(ev){
   const tipologia = tipoSel === OTRO ? $("#fTipoOtro").value.trim() : tipoSel;
   const nivel  = $('input[name="nivel"]:checked')?.value;
   const observaciones = $("#fObs").value.trim();
+  const elemSel  = $("#fElemento").value;
+  const elemento = elemSel === OTRO ? $("#fElementoOtro").value.trim() : elemSel;
+  const ubicacion = $("#fUbicacion").value.trim();
+  const extension = $("#fExtension").value.trim();
 
   if(state.formPhotos.some(p => p.loading)) return toast("Espera a que terminen de comprimirse las fotos.", "err");
   const fotos = state.formPhotos.map(p => p.data);
+  const fotosTipo = state.formPhotos.map(p => p.tipo || "");
 
   if(!fecha)     return toast("Indica la fecha de inspección.", "err");
   if(!bloque)    return toast("Selecciona el bloque (D, E o F).", "err");
+  if(!elemento)  return toast("Indica el elemento estructural afectado.", "err");
+  if(!ubicacion) return toast("Indica la ubicación del daño.", "err");
   if(!tipologia) return toast("Indica la tipología de daño.", "err");
+  if(!extension) return toast("Indica la extensión del daño.", "err");
   if(!nivel)     return toast("Selecciona el nivel de daño.", "err");
   if(fotos.length < 1) return toast("Añade al menos una fotografía.", "err");
 
   const size = fotos.reduce((a, s) => a + s.length, 0);
   if(size > 980000) return toast("Las fotos superan el límite de 1 MB por ficha. Quita alguna.", "err");
 
-  const data = { fecha, bloque, tipologia, nivel, observaciones, fotos, actualizado: Date.now() };
+  const data = { fecha, bloque, elemento, ubicacion, tipologia, extension, nivel, observaciones, fotos, fotosTipo, actualizado: Date.now() };
   const btn = $("#btnSave"); btn.disabled = true;
   try {
     if(state.editingId){
@@ -913,6 +1051,8 @@ async function saveFicha(ev){
       toast(`Ficha FT-${String(numero).padStart(3,"0")} guardada.`, "ok");
     }
     closeModal("mdForm");
+    const faltan = TIPOS_FOTO.filter(t => !fotosTipo.includes(t));
+    if(faltan.length) toast("Recuerda: cada daño debe incluir " + faltan.map(t => t.toLowerCase()).join(", ") + ".");
   } catch(e){
     console.error(e);
     toast("Error al guardar: " + e.message, "err");
@@ -1032,8 +1172,9 @@ function detailHTML(f){
       <div><dt>Nivel de daño</dt><dd>${esc(f.nivel)}</dd></div>
       <div><dt>Riesgo</dt><dd>${nivelInfo(f.nivel).riesgo}</dd></div>
     </dl>
+    ${extraMetaHTML(f, "detail-meta c3")}
     ${f.observaciones ? `<p class="obs" style="font-size:13.5px">${esc(f.observaciones)}</p>` : ""}
-    <div class="detail-photos">${(f.fotos || []).map(src => `<img src="${src}" alt="Foto del daño" data-zoom>`).join("") || `<p style="color:var(--muted)">Sin fotografías.</p>`}</div>`;
+    <div class="detail-photos">${(f.fotos || []).map((src, i) => `<figure><img src="${src}" alt="Foto del daño" data-zoom>${(f.fotosTipo || [])[i] ? `<figcaption>${esc(f.fotosTipo[i])}</figcaption>` : ""}</figure>`).join("") || `<p style="color:var(--muted)">Sin fotografías.</p>`}</div>`;
 }
 
 function openPinDetail(pinId){
@@ -1075,6 +1216,47 @@ async function uploadMap(file){
 /* ==========================================================================
    EVENTOS
    ========================================================================== */
+/* ==========================================================================
+   DATOS GENERALES
+   ========================================================================== */
+const GEN_CAMPOS = [
+  ["nombre", "Nombre del proyecto", "#gNombre"],
+  ["ubicacion", "Ubicación de la estructura", "#gUbicacion"],
+  ["integrantes", "Integrantes del grupo", "#gIntegrantes"],
+  ["tipo", "Tipo de estructura", "#gTipo"],
+  ["uso", "Uso de la estructura", "#gUso"],
+  ["edad", "Edad aproximada", "#gEdad"]
+];
+
+function renderGeneral(){
+  const g = state.general || {};
+  const items = GEN_CAMPOS.filter(([k]) => g[k]);
+  $("#genGrid").innerHTML = items.length
+    ? items.map(([k, label]) => `<div><dt>${label}</dt><dd>${esc(g[k])}</dd></div>`).join("")
+    : `<p class="gen-empty">Aún no se han registrado los datos generales (proyecto, ubicación, integrantes, tipo y uso de la estructura, edad). Pulsa “Editar” para completarlos.</p>`;
+}
+
+function openGeneral(){
+  const g = state.general || {};
+  GEN_CAMPOS.forEach(([k, , sel]) => { $(sel).value = g[k] || ""; });
+  openModal("mdGeneral");
+}
+
+async function saveGeneral(ev){
+  ev.preventDefault();
+  const data = { actualizado: Date.now() };
+  GEN_CAMPOS.forEach(([k, , sel]) => { data[k] = $(sel).value.trim(); });
+  const btn = $("#btnGenSave"); btn.disabled = true;
+  try {
+    await store.set(COL_CONFIG, "general", data);
+    toast("Datos generales guardados.", "ok");
+    closeModal("mdGeneral");
+  } catch(e){
+    console.error(e);
+    toast("Error al guardar: " + e.message, "err");
+  } finally { btn.disabled = false; }
+}
+
 function bindEvents(){
   // Pestañas
   $$(".tab").forEach(t => t.addEventListener("click", () => {
@@ -1090,7 +1272,7 @@ function bindEvents(){
     if(id === "mdPick"){ state.pendingPin = null; renderMap(); }
   }));
   $$(".modal-bg").forEach(bg => bg.addEventListener("mousedown", e => {
-    if(e.target === bg && bg.id !== "mdConfirm" && bg.id !== "mdForm"){
+    if(e.target === bg && bg.id !== "mdConfirm" && bg.id !== "mdForm" && bg.id !== "mdGeneral"){
       closeModal(bg.id);
       if(bg.id === "mdPick"){ state.pendingPin = null; renderMap(); }
     }
@@ -1124,6 +1306,17 @@ function bindEvents(){
     $("#fTipoOtro").style.display = otro ? "" : "none";
     if(otro) $("#fTipoOtro").focus();
   });
+  $("#fElemento").addEventListener("change", e => {
+    const otro = e.target.value === OTRO;
+    $("#fElementoOtro").style.display = otro ? "" : "none";
+    if(otro) $("#fElementoOtro").focus();
+  });
+  $("#thumbs").addEventListener("change", e => {
+    const s = e.target.closest("[data-tipo]"); if(!s) return;
+    const p = state.formPhotos[+s.dataset.tipo]; if(p) p.tipo = s.value;
+  });
+  $("#btnGen").addEventListener("click", openGeneral);
+  $("#genForm").addEventListener("submit", saveGeneral);
   const drop = $("#drop"), input = $("#photoInput");
   drop.addEventListener("click", () => input.click());
   input.addEventListener("change", () => { addPhotos(input.files); input.value = ""; });
@@ -1167,6 +1360,7 @@ async function init(){
   bindEvents();
   renderFichas();
   renderMap();
+  renderGeneral();
   try {
     store = await createStore();
   } catch(e){
@@ -1191,6 +1385,7 @@ async function init(){
   }, meta => { lastMeta = meta; refreshConn(); });
 
   store.listenDoc(COL_CONFIG, "mapa", data => { state.mapa = data; renderMap(); });
+  store.listenDoc(COL_CONFIG, "general", data => { state.general = data; renderGeneral(); });
 }
 
 init();
