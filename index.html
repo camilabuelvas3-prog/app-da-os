@@ -80,10 +80,10 @@
   .conn.offline .dot,.conn.error .dot{background:var(--red)}
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(63,185,80,.55)}70%{box-shadow:0 0 0 7px rgba(63,185,80,0)}100%{box-shadow:0 0 0 0 rgba(63,185,80,0)}}
 
-  .tabs{max-width:1400px;margin:0 auto;padding:0 24px;display:flex;gap:4px}
+  .tabs{max-width:1400px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto}
   .tab{
     background:none;border:none;padding:10px 16px;color:var(--muted);
-    font-weight:500;border-bottom:2px solid transparent;display:flex;align-items:center;gap:8px;
+    font-weight:500;border-bottom:2px solid transparent;display:flex;align-items:center;gap:8px;white-space:nowrap;
   }
   .tab svg{width:16px;height:16px}
   .tab:hover{color:var(--text)}
@@ -360,13 +360,160 @@
   .detail-photos figure{margin:0}
   .detail-photos figcaption{font-size:11.5px;color:var(--muted);margin-top:4px}
   @media (max-width:760px){ .detail-meta.c3{grid-template-columns:1fr} }
+
+  /* ==========================================================================
+     INFORME DE RESULTADOS
+     ========================================================================== */
+  :root{
+    --sev-leve:#238636; --sev-mod:#c8901c; --sev-sev:#da3633; --sev-na:#6e7b8b;
+    --h1:#1b2f47; --h2:#1d4673; --h3:#2563a8; --h4:#3987e5; --h5:#86b9f2;
+    --h-ink:#e6edf3; --h4-ink:#06121f; --h5-ink:#06121f;
+  }
+  .rp-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+  .rp-toolbar .spacer{margin-left:auto}
+  .rp-check{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);cursor:pointer}
+  .rp-check input{accent-color:var(--accent);width:15px;height:15px}
+  #report{counter-reset:sec;display:flex;flex-direction:column;gap:16px}
+  .rp-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;min-width:0}
+  .rp-card>h3{counter-increment:sec;font-size:15px;font-weight:600;margin-bottom:4px}
+  .rp-card>h3::before{content:counter(sec) ". ";color:var(--muted)}
+  .rp-sub{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+  .rp-cover h2{font-size:22px;font-weight:600;line-height:1.25}
+  .rp-cover .rp-sub{margin:4px 0 14px}
+  .rp-filters{margin-top:12px;font-size:12.5px;color:var(--text);border-left:3px solid var(--accent);padding-left:9px}
+
+  .rp-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 16px}
+  .rp-kpi{background:var(--bg-2);border:1px solid var(--border);border-radius:9px;padding:10px 13px;min-width:0}
+  .rp-kpi span{display:block;font-size:12px;color:var(--muted)}
+  .rp-kpi b{display:block;font-size:18px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+  .rp-kpi small{display:block;font-size:12px;color:var(--muted)}
+  .rp-text p{margin-bottom:8px;max-width:90ch}
+
+  .rp-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:10px}
+  .rp-legend span{display:flex;align-items:center;gap:6px}
+  .rp-legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .sg-leve{background:var(--sev-leve)} .sg-moderado{background:var(--sev-mod)}
+  .sg-severo{background:var(--sev-sev)} .sg-na{background:var(--sev-na)}
+
+  .rp-stack{display:flex;gap:2px;height:28px;margin-bottom:12px}
+  .rp-stack div{border-radius:4px;display:flex;align-items:center;padding-left:8px;min-width:4px;font-size:12.5px;font-weight:600;color:#fff;white-space:nowrap}
+  .rp-stack div.sg-moderado{color:#0b0b0b}
+
+  .rp-scroll{overflow-x:auto}
+  table.rp{width:100%;border-collapse:collapse;font-size:13px}
+  table.rp th,table.rp td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+  table.rp thead th{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:600}
+  table.rp tbody th{font-weight:500}
+  table.rp .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;width:1%}
+  table.rp .tot{font-weight:600}
+  table.rp tfoot th,table.rp tfoot td{font-weight:600;border-bottom:none}
+  table.rp.bars tbody th{width:24%;min-width:130px}
+  table.rp.bars td.barcell{min-width:140px;border-left:1px solid var(--border-2);padding-left:0}
+  .rp-bar{display:flex;gap:2px;height:16px}
+  .rp-bar div{min-width:3px;height:100%}
+  .rp-bar div:last-child{border-radius:0 4px 4px 0}
+
+  .rp-heats{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+  .rp-heat-block{min-width:0}
+  .rp-heats h4{font-size:13px;font-weight:600;margin-bottom:8px}
+  table.rp.heat{border-collapse:separate;border-spacing:2px}
+  table.rp.heat th,table.rp.heat td{border:none}
+  table.rp.heat thead th{text-align:center;vertical-align:bottom;text-transform:none;letter-spacing:0;font-size:11.5px}
+  table.rp.heat thead th:first-child{text-align:left}
+  table.rp.heat td{text-align:center;font-variant-numeric:tabular-nums;border-radius:4px;min-width:52px}
+  table.rp.heat td.h0{background:var(--bg-2);color:var(--dim)}
+  table.rp.heat td.h1{background:var(--h1);color:var(--h-ink)}
+  table.rp.heat td.h2{background:var(--h2);color:var(--h-ink)}
+  table.rp.heat td.h3{background:var(--h3);color:#fff}
+  table.rp.heat td.h4{background:var(--h4);color:var(--h4-ink)}
+  table.rp.heat td.h5{background:var(--h5);color:var(--h5-ink)}
+  table.rp.heat td.tot,table.rp.heat tfoot td{background:transparent;font-weight:600}
+
+  .rp-note{margin-top:12px;padding:9px 13px;border-radius:9px;font-size:12.5px;background:var(--orange-bg);border:1px solid rgba(240,136,62,.35)}
+  .rp-link{background:none;border:none;padding:0;color:var(--accent);font-family:'IBM Plex Mono',monospace;font-size:12px;text-decoration:underline}
+  .rp-plan{position:relative;max-width:1000px;margin:26px auto 0}
+  .rp-plan>img{width:100%;height:auto;display:block;border-radius:8px}
+  .rp-plan .mark{position:absolute;transform:translate(-50%,-100%);width:22px;height:29px}
+  .rp-plan .mark svg{width:22px;height:29px;display:block}
+  .rp-plan .mark b{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font:500 10px 'IBM Plex Mono',monospace;background:#000c;color:#fff;border-radius:4px;padding:0 4px;white-space:nowrap}
+
+  .rp-prose{white-space:pre-line;max-width:90ch}
+  .rp-prose-t{font-size:13px;font-weight:600;margin:12px 0 4px}
+  .rp-ficha{border-top:1px solid var(--border);padding:14px 0}
+  .rp-ficha-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .rp-ficha p{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+  .rp-photos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .rp-photos figure{margin:0;min-width:0}
+  .rp-photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block;cursor:zoom-in}
+  .rp-photos figcaption{font-size:11px;color:var(--muted);margin-top:3px}
+
+  .rp-tip{position:fixed;z-index:400;pointer-events:none;display:none;background:#000e;color:#fff;font-size:12px;padding:5px 9px;border-radius:6px;max-width:280px}
+
+  @media (max-width:760px){
+    .rp-kpis{grid-template-columns:1fr 1fr}
+    .rp-photos{grid-template-columns:1fr 1fr}
+    .rp-card{padding:14px}
+    .rp-toolbar .spacer{margin-left:0}
+    table.rp.bars{font-size:12px}
+    table.rp.bars th,table.rp.bars td{padding-left:3px;padding-right:3px}
+    table.rp.bars thead th{font-size:9.5px;letter-spacing:0}
+    table.rp.bars tbody th{min-width:80px}
+    table.rp.bars td.barcell{min-width:50px;padding-left:0}
+    table.rp.bars th:nth-child(2){font-size:0}
+  }
+
+  /* ---------- Impresión / PDF del informe ---------- */
+  @page{size:A4;margin:14mm 12mm}
+  @media print{
+    body[data-tab="informe"]{
+      --bg:#fff; --bg-2:#f6f8fa; --panel:#fff; --panel-2:#f6f8fa;
+      --border:#d8dee4; --border-2:#b6bec8; --text:#191919; --muted:#4f5b69; --dim:#7a8593; --accent:#1c5cab;
+      --sev-leve:#008a17; --sev-mod:#f2a600; --sev-sev:#c62f30;
+      --green:#006c10; --orange:#8a4b00; --red:#b3262d;
+      --h1:#cde2fb; --h2:#9ec5f4; --h3:#2a78d6; --h4:#1c5cab; --h5:#104281;
+      --h-ink:#0b0b0b; --h4-ink:#fff; --h5-ink:#fff;
+      background:#fff;color:#191919;font-size:11.5px;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    }
+    body[data-tab="informe"] header,
+    body[data-tab="informe"] footer,
+    body[data-tab="informe"] .banner,
+    body[data-tab="informe"] .rp-toolbar,
+    body[data-tab="informe"] .modal-bg,
+    body[data-tab="informe"] .lightbox,
+    body[data-tab="informe"] .toasts,
+    body[data-tab="informe"] .rp-tip,
+    body[data-tab="informe"] .rp-noprint{display:none !important}
+    body[data-tab="informe"] main{max-width:none;padding:0}
+    #report{display:block}
+    .rp-card{border:none;border-radius:0;padding:0;margin-bottom:20px}
+    .rp-card.rp-keep{break-inside:avoid}
+    .rp-card>h3,.rp-heats h4,.rp-prose-t{break-after:avoid}
+    .rp-sub,.rp-legend{break-after:avoid}
+    table.rp{font-size:11px}
+    table.rp th,table.rp td{padding:4px 6px}
+    table.rp thead{display:table-header-group}
+    table.rp tfoot{display:table-row-group}
+    table.rp tr,.rp-ficha,.rp-kpi,.rp-plan,.rp-heat-block{break-inside:avoid}
+    .rp-scroll{overflow:visible}
+    .rp-kpis{grid-template-columns:repeat(3,1fr)}
+    .rp-photos{grid-template-columns:repeat(4,1fr)}
+    table.rp.bars tbody th{min-width:0}
+    table.rp.bars td.barcell{min-width:90px}
+    table.rp.heat td{min-width:0}
+    table.rp.heat thead th{font-size:9px;padding:3px 2px;overflow-wrap:anywhere}
+    .rp-plan{max-width:100%}
+    .rp-plan>img{max-height:210mm}
+  }
 </style>
 </head>
-<body>
+<body data-tab="fichas">
 
 <!-- SVG icon sprite -->
 <svg width="0" height="0" style="position:absolute">
   <defs>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17v-5M13 17V7M18 17v-8"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></symbol>
@@ -398,6 +545,7 @@
   <nav class="tabs">
     <button class="tab active" data-tab="fichas"><svg><use href="#i-cards"/></svg>Fichas Técnicas <span class="count" id="countFichas">0</span></button>
     <button class="tab" data-tab="mapa"><svg><use href="#i-map"/></svg>Mapa Interactivo <span class="count" id="countPins">0</span></button>
+    <button class="tab" data-tab="informe"><svg><use href="#i-chart"/></svg>Informe de Resultados</button>
   </nav>
 </header>
 
@@ -458,6 +606,20 @@
     </div>
     <div class="hint" id="pinHint">Modo <b>Añadir Pin</b> activo: haz clic en el plano donde está el daño y luego selecciona la ficha que quieres vincular. Pulsa <b>Esc</b> o el botón para salir.</div>
     <div class="map-stage" id="mapStage"></div>
+  </section>
+
+  <!-- ============ PESTAÑA 3: INFORME ============ -->
+  <section class="view" id="view-informe">
+    <div class="rp-toolbar">
+      <select class="filter" id="rpBloque" aria-label="Filtrar por bloque"></select>
+      <select class="filter" id="rpPiso" aria-label="Filtrar por piso"></select>
+      <select class="filter" id="rpTipo" aria-label="Filtrar por tipología"></select>
+      <select class="filter" id="rpNivel" aria-label="Filtrar por nivel de daño"></select>
+      <button type="button" class="btn" id="rpClear">Limpiar filtros</button>
+      <label class="rp-check spacer"><input type="checkbox" id="rpAnexo" checked>Incluir anexo fotográfico</label>
+      <button type="button" class="btn primary" id="btnPrint"><svg><use href="#i-print"/></svg>Imprimir / Guardar PDF</button>
+    </div>
+    <div id="report"></div>
   </section>
 </main>
 
@@ -630,6 +792,31 @@
   </div>
 </div>
 
+<!-- ============ MODAL: CONCLUSIONES DEL INFORME ============ -->
+<div class="modal-bg" id="mdInforme">
+  <form class="modal" id="informeForm" novalidate>
+    <div class="modal-head">
+      <h2>Análisis y conclusiones</h2>
+      <button type="button" class="icon-btn" data-close><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="cAnalisis">Análisis y conclusiones</label>
+        <textarea id="cAnalisis" rows="8" maxlength="6000"></textarea>
+      </div>
+      <div class="field">
+        <label for="cRecom">Recomendaciones</label>
+        <textarea id="cRecom" rows="6" maxlength="4000"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close>Cancelar</button>
+      <button type="submit" class="btn primary" id="btnInformeSave">Guardar</button>
+    </div>
+  </form>
+</div>
+
+<div class="rp-tip" id="rpTip" role="tooltip"></div>
 <div class="lightbox" id="lightbox"><img alt=""></div>
 <div class="toasts" id="toasts"></div>
 
@@ -717,7 +904,10 @@ const state = {
   pendingPin: null,        // {x,y}
   detailPinId: null,
   detailFichaId: null,
-  general: null
+  general: null,
+  informe: null,
+  fichasCargadas: false,
+  rp: { bloque:"", piso:"", tipo:"", nivel:"", anexo:true }   // filtros del informe
 };
 
 /* ==========================================================================
@@ -1214,6 +1404,349 @@ async function uploadMap(file){
 }
 
 /* ==========================================================================
+   INFORME DE RESULTADOS
+   ========================================================================== */
+const SIN_PISO = "Sin identificar";
+const ORDINALES = { primer:1, primero:1, segundo:2, tercer:3, tercero:3, cuarto:4, quinto:5, sexto:6, septimo:7, octavo:8, noveno:9, decimo:10 };
+const CARDINALES = { uno:1, dos:2, tres:3, cuatro:4, cinco:5, seis:6, siete:7, ocho:8, nueve:9, diez:10 };
+
+/* Deduce el piso a partir del texto libre del campo "Ubicación del daño" */
+function pisoDe(texto){
+  const t = norm(texto);
+  const piso = n => ({ label:"Piso " + n, orden:n });
+  let m;
+  if((m = t.match(/\b(semi)?sotano\b(?:\s*(\d{1,2})(?![\d.,]\d))?/))){
+    if(m[1]) return { label:"Semisótano", orden:-0.5 };
+    return m[2] ? { label:"Sótano " + m[2], orden:-Number(m[2]) } : { label:"Sótano", orden:-1 };
+  }
+  if((m = t.match(/\b(\d{1,2})\s*(?:°|º|ª|ero|er|ro|do|ndo|to|vo|mo|no)\.?\s*(?:piso|nivel|planta)\b/))) return piso(Number(m[1]));
+  if((m = t.match(/\b(primer|primero|segundo|tercer|tercero|cuarto|quinto|sexto|septimo|octavo|noveno|decimo)\s+(?:piso|nivel|planta)\b/))) return piso(ORDINALES[m[1]]);
+  if((m = t.match(/\b(?:pisos?|nivel|planta)\s*(?:(?:no|n°|nº|num|numero)\.?\s*|[#:\-]\s*)?(\d{1,2})(?!\d|[.,]\d)/))) return piso(Number(m[1]));
+  if((m = t.match(/\bpiso\s+(uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|primero|segundo|tercero)\b/))) return piso(CARDINALES[m[1]] ?? ORDINALES[m[1]]);
+  if((m = t.match(/^\s*p\s?-?\s?(\d{1,2})\b/))) return piso(Number(m[1]));
+  if(/\bplanta baja\b/.test(t)) return piso(1);
+  if(/\b(cubierta|azotea|terraza)\b/.test(t)) return { label:"Cubierta", orden:100 };
+  return { label:SIN_PISO, orden:999 };
+}
+
+const NIVEL_KEYS = ["Leve", "Moderado", "Severo"];
+const pct = (n, total) => total ? Math.round(n * 100 / total) + " %" : "0 %";
+const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+const countNivel = (items, n) => items.filter(f => f.nivel === n).length;
+const unir = arr => arr.length < 2 ? (arr[0] || "") : arr.slice(0,-1).join(", ") + " y " + arr[arr.length-1];
+const fechaLarga = d => d.toLocaleDateString("es-CO", { day:"2-digit", month:"2-digit", year:"numeric" });
+
+/* Dimensiones de análisis: cada una devuelve {label, orden} para una ficha */
+function textoDim(valor, catalogo){
+  const v = String(valor || "").trim();
+  if(!v) return { label:"Sin especificar", orden:999 };
+  const i = catalogo.findIndex(c => norm(c) === norm(v));
+  return i >= 0 ? { label:catalogo[i], orden:i } : { label:v.charAt(0).toUpperCase() + v.slice(1), orden:500 };
+}
+const DIM = {
+  tipo:     f => textoDim(f.tipologia, TIPOLOGIAS),
+  elemento: f => textoDim(f.elemento, ELEMENTOS),
+  bloque:   f => ({ label:"Bloque " + (f.bloque || "?"), orden:["D","E","F"].indexOf(f.bloque) }),
+  piso:     f => pisoDe(f.ubicacion),
+  fecha:    f => ({ label:fmtFecha(f.fecha), orden:Number(String(f.fecha || "").replace(/-/g, "")) || 0 })
+};
+
+function agrupar(list, dim, { porCantidad=false, fijos=[] }={}){
+  const map = new Map();
+  const get = d => {
+    const key = norm(d.label);
+    if(!map.has(key)) map.set(key, { key, label:d.label, orden:d.orden, items:[] });
+    return map.get(key);
+  };
+  fijos.forEach(get);
+  list.forEach(f => get(dim(f)).items.push(f));
+  return [...map.values()].sort((a, b) =>
+    (porCantidad ? b.items.length - a.items.length : 0) || a.orden - b.orden || a.label.localeCompare(b.label, "es"));
+}
+
+/* Categorías con el máximo número de registros (incluye empates) */
+function lideres(groups, contar = g => g.items.length){
+  const validos = groups.filter(g => g.label !== SIN_PISO && g.label !== "Sin especificar");
+  const max = Math.max(0, ...validos.map(contar));
+  return { max, nombres: max ? validos.filter(g => contar(g) === max).map(g => g.label) : [] };
+}
+
+function reportFiltered(){
+  const r = state.rp;
+  return state.fichas
+    .filter(f => !r.bloque || f.bloque === r.bloque)
+    .filter(f => !r.piso   || DIM.piso(f).label === r.piso)
+    .filter(f => !r.tipo   || DIM.tipo(f).label === r.tipo)
+    .filter(f => !r.nivel  || f.nivel === r.nivel);
+}
+
+function fillReportFilters(){
+  const set = (sel, key, todos, valores) => {
+    if(state.rp[key] && !valores.some(v => v[0] === state.rp[key])) state.rp[key] = "";
+    $(sel).innerHTML = `<option value="">${todos}</option>` + valores.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
+    $(sel).value = state.rp[key];
+  };
+  set("#rpBloque", "bloque", "Todos los bloques", ["D","E","F"].map(b => [b, "Bloque " + b]));
+  set("#rpPiso",   "piso",   "Todos los pisos",   agrupar(state.fichas, DIM.piso).map(g => [g.label, g.label]));
+  set("#rpTipo",   "tipo",   "Todas las tipologías", agrupar(state.fichas, DIM.tipo).map(g => [g.label, g.label]));
+  set("#rpNivel",  "nivel",  "Todos los niveles", NIVEL_KEYS.map(n => [n, n]));
+}
+
+/* ---------- Componentes ---------- */
+const leyendaHTML = () => `<div class="rp-legend">${NIVEL_KEYS.map(n => `<span><i class="sg-${NIVELES[n].cls}"></i>${n} · ${NIVELES[n].riesgo.toLowerCase()}</span>`).join("")}</div>`;
+
+function barrasHTML(groups, total, titulo){
+  const max = Math.max(1, ...groups.map(g => g.items.length));
+  const filas = groups.map(g => {
+    const n = g.items.length;
+    const partes = [...NIVEL_KEYS.map(k => [k, NIVELES[k].cls, countNivel(g.items, k)])];
+    const otros = n - partes.reduce((a, p) => a + p[2], 0);
+    if(otros) partes.push(["Sin nivel", "na", otros]);
+    const barra = partes.filter(p => p[2]).map(([k, cls, c]) =>
+      `<div class="sg-${cls}" style="flex:${c} 1 0" data-tip="${esc(`${g.label} · ${k}: ${c} de ${n}`)}"></div>`).join("");
+    return `<tr><th scope="row">${esc(g.label)}</th>
+      <td class="barcell">${n ? `<div class="rp-bar" style="width:${(n / max * 100).toFixed(2)}%">${barra}</div>` : ""}</td>
+      ${NIVEL_KEYS.map(k => `<td class="num">${countNivel(g.items, k)}</td>`).join("")}
+      <td class="num tot">${n}</td><td class="num">${pct(n, total)}</td></tr>`;
+  }).join("");
+  const todos = groups.flatMap(g => g.items);
+  return `${leyendaHTML()}<div class="rp-scroll"><table class="rp bars">
+    <thead><tr><th>${titulo}</th><th>Distribución</th><th class="num" title="Leve">Lev.</th><th class="num" title="Moderado">Mod.</th><th class="num" title="Severo">Sev.</th><th class="num">Total</th><th class="num">%</th></tr></thead>
+    <tbody>${filas}</tbody>
+    <tfoot><tr><th scope="row">Total</th><td></td>${NIVEL_KEYS.map(k => `<td class="num">${countNivel(todos, k)}</td>`).join("")}<td class="num">${todos.length}</td><td class="num">${pct(todos.length, total)}</td></tr></tfoot>
+  </table></div>`;
+}
+
+function cruceHTML(titulo, list, dimF, dimC, nombreF, optF={}, optC={}){
+  const filas = agrupar(list, dimF, optF);
+  const cols  = agrupar(list, dimC, optC);
+  const matriz = filas.map(r => cols.map(c => r.items.filter(f => norm(dimC(f).label) === c.key).length));
+  const max = Math.max(1, ...matriz.flat());
+  const paso = v => v ? Math.max(1, Math.ceil(v / max * 5)) : 0;
+  return `<div class="rp-heat-block"><h4>${titulo}</h4><div class="rp-scroll"><table class="rp heat">
+    <thead><tr><th>${nombreF}</th>${cols.map(c => `<th>${esc(c.label)}</th>`).join("")}<th>Total</th></tr></thead>
+    <tbody>${filas.map((r, i) => `<tr><th scope="row">${esc(r.label)}</th>${matriz[i].map((v, j) =>
+      `<td class="h${paso(v)}" data-tip="${esc(`${r.label} × ${cols[j].label}: ${v}`)}">${v}</td>`).join("")}<td class="tot">${r.items.length}</td></tr>`).join("")}</tbody>
+    <tfoot><tr><th scope="row">Total</th>${cols.map(c => `<td>${c.items.length}</td>`).join("")}<td>${list.length}</td></tr></tfoot>
+  </table></div></div>`;
+}
+
+function resumenHTML(list, g){
+  const total = list.length;
+  const nL = countNivel(list, "Leve"), nM = countNivel(list, "Moderado"), nS = countNivel(list, "Severo");
+  const tipo = lideres(g.tipo), bloque = lideres(g.bloque), piso = lideres(g.piso), elem = lideres(g.elemento);
+  const kpi = (titulo, valor, nota) => `<div class="rp-kpi"><span>${titulo}</span><b>${esc(valor)}</b><small>${esc(nota)}</small></div>`;
+  const lider = (titulo, l) => kpi(titulo, l.nombres.length ? unir(l.nombres) : "—",
+    l.max ? `${plural(l.max, "registro", "registros")}${l.nombres.length > 1 ? " cada uno" : ""} · ${pct(l.max, total)}` : "Sin información");
+
+  const fechas = list.map(f => f.fecha).filter(Boolean).sort();
+  const bloques = g.bloque.filter(b => b.items.length).map(b => b.label.replace("Bloque ", ""));
+  const periodo = !fechas.length ? "" : fechas[0] === fechas[fechas.length-1]
+    ? `, inspeccionados el ${fmtFecha(fechas[0])}` : `, inspeccionados entre el ${fmtFecha(fechas[0])} y el ${fmtFecha(fechas[fechas.length-1])}`;
+  const p = [];
+  p.push(`Se ${total === 1 ? "analizó" : "analizaron"} <b>${plural(total, "daño", "daños")}</b> en ${bloques.length === 1 ? "el bloque" : "los bloques"} ${esc(unir(bloques))}${periodo}. Por nivel de daño: ${plural(nL, "leve", "leves")} (${pct(nL, total)}), ${plural(nM, "moderado", "moderados")} (${pct(nM, total)}) y ${plural(nS, "severo", "severos")} (${pct(nS, total)}).`);
+  const frases = [];
+  const frase = (l, uno, varios) => { if(l.nombres.length) frases.push(`${l.nombres.length > 1 ? varios : uno} <b>${esc(unir(l.nombres))}</b> (${l.max} de ${total}${l.nombres.length > 1 ? " cada caso" : ""})`); };
+  frase(tipo,   "Tipología más frecuente:", "Tipologías más frecuentes:");
+  frase(bloque, "Bloque con más registros:", "Bloques con más registros (empate):");
+  frase(piso,   "Piso con más registros:", "Pisos con más registros (empate):");
+  frase(elem,   "Elemento con más daños:", "Elementos con más daños (empate):");
+  if(frases.length) p.push(frases.join(". ") + ".");
+  if(nS){
+    const sev = dim => { const l = lideres(dim, x => countNivel(x.items, "Severo")); return l.nombres.length ? `${esc(unir(l.nombres))} (${l.max} de ${nS}${l.nombres.length > 1 ? " cada caso" : ""})` : ""; };
+    const donde = [["Por bloque", sev(g.bloque)], ["Por piso", sev(g.piso)], ["Por tipología", sev(g.tipo)]].filter(x => x[1]).map(x => `${x[0]}: ${x[1]}`);
+    p.push(`<b>Mayor concentración de daños severos.</b> ${donde.join(". ")}.`);
+  } else p.push("No se registran daños de nivel severo en los datos analizados.");
+
+  return `<div class="rp-kpis">
+      ${kpi("Daños registrados", String(total), `${plural(bloques.length, "bloque", "bloques")} con registros`)}
+      ${kpi("Daños severos", String(nS), `${pct(nS, total)} del total`)}
+      ${lider("Tipología más frecuente", tipo)}
+      ${lider("Bloque con más registros", bloque)}
+      ${lider("Piso con más registros", piso)}
+      ${lider("Elemento con más daños", elem)}
+    </div><div class="rp-text">${p.map(x => `<p>${x}</p>`).join("")}</div>`;
+}
+
+function planoHTML(list){
+  if(!state.mapa) return "";
+  const ids = new Map(list.map(f => [f.id, f]));
+  const pins = state.pins.filter(p => ids.has(p.fichaId));
+  const sinPin = list.filter(f => !pins.some(p => p.fichaId === f.id));
+  return `<section class="rp-card rp-keep"><h3>Localización de daños en el plano</h3>
+    <p class="rp-sub">${plural(pins.length, "pin ubicado", "pines ubicados")}. El color indica el nivel de daño.${sinPin.length ? ` Sin ubicar en el plano: ${plural(sinPin.length, "ficha", "fichas")} (${sinPin.map(codeOf).join(", ")}).` : ""}</p>
+    ${leyendaHTML()}
+    <div class="rp-plan"><img src="${esc(state.mapa.imagen)}" alt="Plano de los bloques D, E y F">${pins.map(p => {
+      const f = ids.get(p.fichaId);
+      return `<span class="mark" style="left:${Number(p.x)}%;top:${Number(p.y)}%" data-tip="${esc(`${codeOf(f)} · ${f.tipologia} · ${f.nivel}`)}">${pinSVG(`var(--sev-${f.nivel === "Leve" ? "leve" : f.nivel === "Moderado" ? "mod" : f.nivel === "Severo" ? "sev" : "na"})`)}<b>${codeOf(f)}</b></span>`;
+    }).join("")}</div></section>`;
+}
+
+function tablaFichasHTML(list){
+  return `<div class="rp-scroll"><table class="rp">
+    <thead><tr><th>Código</th><th>Fecha</th><th>Bloque</th><th>Piso</th><th>Elemento</th><th>Ubicación</th><th>Tipología</th><th>Extensión</th><th>Nivel</th></tr></thead>
+    <tbody>${list.map(f => `<tr><td class="mono">${codeOf(f)}</td><td class="mono">${fmtFecha(f.fecha)}</td><td>${esc(f.bloque)}</td><td>${esc(DIM.piso(f).label)}</td><td>${esc(f.elemento || "—")}</td><td>${esc(f.ubicacion || "—")}</td><td>${esc(f.tipologia)}</td><td>${esc(f.extension || "—")}</td><td>${esc(f.nivel)}</td></tr>`).join("")}</tbody>
+  </table></div>`;
+}
+
+function anexoHTML(list){
+  return `<section class="rp-card"><h3>Anexo fotográfico</h3>
+    <p class="rp-sub">Registro fotográfico de cada ficha.</p>
+    ${list.map(f => `<div class="rp-ficha">
+      <div class="rp-ficha-head"><span class="code">${codeOf(f)}</span><b>${esc(f.tipologia)}</b>${badge(f.nivel)}</div>
+      <p>Bloque ${esc(f.bloque)} · ${esc(DIM.piso(f).label)} · ${esc(f.elemento || "Elemento sin especificar")} · ${fmtFecha(f.fecha)}${f.ubicacion ? ` · Ubicación: ${esc(f.ubicacion)}` : ""}${f.extension ? ` · Extensión: ${esc(f.extension)}` : ""}${f.observaciones ? `<br>Observaciones: ${esc(f.observaciones)}` : ""}</p>
+      <div class="rp-photos">${(f.fotos || []).map((src, i) => `<figure><img src="${esc(src)}" alt="Foto ${i+1} de ${codeOf(f)}" data-zoom><figcaption>${esc((f.fotosTipo || [])[i] || "Foto " + (i+1))}</figcaption></figure>`).join("")}</div>
+    </div>`).join("")}
+  </section>`;
+}
+
+function conclusionesHTML(){
+  const c = state.informe || {};
+  const bloque = (t, v) => v ? `<h4 class="rp-prose-t">${t}</h4><p class="rp-prose">${esc(v)}</p>` : "";
+  const vacio = !c.analisis && !c.recomendaciones;
+  return `<section class="rp-card${vacio ? " rp-noprint" : ""}"><h3>Análisis y conclusiones</h3>
+    ${vacio ? `<p class="rp-sub">Escribe aquí la interpretación del grupo (causas probables, conclusiones y recomendaciones). Si queda vacío, esta sección no se imprime.</p>` : ""}
+    ${bloque("Análisis", c.analisis)}${bloque("Recomendaciones", c.recomendaciones)}
+    <button type="button" class="btn rp-noprint" data-conclusiones style="margin-top:12px"><svg><use href="#i-edit"/></svg>${vacio ? "Escribir conclusiones" : "Editar conclusiones"}</button>
+  </section>`;
+}
+
+function renderReport(){
+  if(!$("#view-informe").classList.contains("active")) return;
+  fillReportFilters();
+  hideTip();
+  const box = $("#report");
+  const list = reportFiltered();
+  $("#btnPrint").disabled = !list.length;
+
+  if(!state.fichasCargadas){
+    box.innerHTML = `<div class="empty-state"><svg><use href="#i-warn"/></svg><h4>Todavía no se han cargado las fichas</h4><p>Las gráficas aparecen cuando llegan los datos de Firebase. Mira el indicador de conexión (arriba a la derecha): si no dice «En línea», abre la página publicada en el navegador y revisa tu conexión a internet.</p></div>`;
+    return;
+  }
+  if(!list.length){
+    box.innerHTML = state.fichas.length
+      ? `<div class="empty-state"><svg><use href="#i-search"/></svg><h4>Sin resultados</h4><p>Ninguna ficha cumple los filtros seleccionados.</p></div>`
+      : `<div class="empty-state"><svg><use href="#i-chart"/></svg><h4>Aún no hay datos para el informe</h4><p>El informe se genera automáticamente cuando registres fichas técnicas.</p></div>`;
+    return;
+  }
+
+  const total = list.length;
+  const g = {
+    tipo:     agrupar(list, DIM.tipo, { porCantidad:true }),
+    bloque:   agrupar(list, DIM.bloque, { fijos: (state.rp.bloque ? [state.rp.bloque] : ["D","E","F"]).map(b => DIM.bloque({ bloque:b })) }),
+    piso:     agrupar(list, DIM.piso),
+    elemento: agrupar(list, DIM.elemento, { porCantidad:true }),
+    fecha:    agrupar(list, DIM.fecha)
+  };
+
+  const gen = state.general || {};
+  const datos = GEN_CAMPOS.filter(([k]) => gen[k]);
+  const filtros = [state.rp.bloque && "Bloque " + state.rp.bloque, state.rp.piso && "Piso: " + state.rp.piso, state.rp.tipo && "Tipología: " + state.rp.tipo, state.rp.nivel && "Nivel: " + state.rp.nivel].filter(Boolean);
+  const nombreTipologias = new Set(g.tipo.map(x => x.key));
+  const noObservadas = TIPOLOGIAS.filter(t => !nombreTipologias.has(norm(t)));
+  const sinPiso = list.filter(f => DIM.piso(f).label === SIN_PISO);
+  const severos = list.filter(f => f.nivel === "Severo");
+
+  const barras = (titulo, sub, grupos, col, extra="") =>
+    `<section class="rp-card rp-keep"><h3>${titulo}</h3><p class="rp-sub">${sub}</p>${barrasHTML(grupos, total, col)}${extra}</section>`;
+
+  box.innerHTML = `
+    <section class="rp-card rp-cover">
+      <h2>Informe de resultados · Identificación de daños en los bloques D, E y F</h2>
+      <p class="rp-sub">Universidad del Norte · Autor: Camila Buelvas Bula · Generado el ${fechaLarga(new Date())}</p>
+      ${datos.length ? `<dl class="gen-grid">${datos.map(([k, label]) => `<div><dt>${label}</dt><dd>${esc(gen[k])}</dd></div>`).join("")}</dl>` : `<p class="gen-empty rp-noprint">Completa los datos generales en la pestaña Fichas Técnicas para que aparezcan en el informe.</p>`}
+      ${filtros.length ? `<p class="rp-filters">Informe parcial. Filtros aplicados: ${esc(filtros.join(" · "))} (${total} de ${state.fichas.length} fichas).</p>` : ""}
+    </section>
+
+    <section class="rp-card"><h3>Resumen de resultados</h3>${resumenHTML(list, g)}</section>
+
+    <section class="rp-card rp-keep"><h3>Distribución por nivel de daño</h3>
+      <p class="rp-sub">Proporción de daños según su severidad.</p>
+      <div class="rp-stack">${NIVEL_KEYS.map(k => { const c = countNivel(list, k); if(!c) return ""; const s = c / total;
+        return `<div class="sg-${NIVELES[k].cls}" style="flex:${c} 1 0" data-tip="${k}: ${c} (${pct(c, total)})">${s >= 0.08 ? pct(c, total) : ""}</div>`; }).join("")}</div>
+      <div class="rp-scroll"><table class="rp"><thead><tr><th>Nivel</th><th>Riesgo</th><th class="num">Daños</th><th class="num">%</th></tr></thead>
+      <tbody>${NIVEL_KEYS.map(k => `<tr><th scope="row">${badge2(k)}</th><td>${NIVELES[k].riesgo}</td><td class="num">${countNivel(list, k)}</td><td class="num">${pct(countNivel(list, k), total)}</td></tr>`).join("")}</tbody></table></div>
+    </section>
+
+    ${barras("Resultados por tipología de daño", "Ordenadas de mayor a menor número de registros; cada barra se divide por nivel de daño.", g.tipo, "Tipología",
+      noObservadas.length && !state.rp.tipo ? `<p class="rp-sub" style="margin:10px 0 0">Tipologías sin registros: ${esc(noObservadas.join(", "))}.</p>` : "")}
+    ${barras("Resultados por bloque", "Número de daños en cada bloque, divididos por nivel.", g.bloque, "Bloque")}
+    ${barras("Resultados por piso", "El piso se obtiene del campo «Ubicación del daño».", g.piso, "Piso",
+      sinPiso.length ? `<p class="rp-note rp-noprint">No se pudo identificar el piso en: ${sinPiso.map(f => `<button type="button" class="rp-link" data-edit-rp="${esc(f.id)}">${codeOf(f)}</button>`).join(", ")}. Escribe «Piso 2», «Sótano» o «Cubierta» en la ubicación para clasificarlas.</p>` : "")}
+    ${barras("Resultados por elemento estructural", "Elementos afectados, divididos por nivel de daño.", g.elemento, "Elemento")}
+
+    <section class="rp-card"><h3>Cruces de variables</h3>
+      <p class="rp-sub">Número de daños en cada combinación. Cuanto más resalta una celda sobre el fondo, más registros tiene (escala propia de cada tabla).</p>
+      <div class="rp-heats">
+        ${cruceHTML("Tipología × Bloque", list, DIM.tipo, DIM.bloque, "Tipología", { porCantidad:true })}
+        ${cruceHTML("Tipología × Piso", list, DIM.tipo, DIM.piso, "Tipología", { porCantidad:true })}
+        ${cruceHTML("Piso × Bloque", list, DIM.piso, DIM.bloque, "Piso")}
+        ${cruceHTML("Tipología × Elemento estructural", list, DIM.tipo, DIM.elemento, "Tipología", { porCantidad:true })}
+      </div>
+    </section>
+
+    ${barras("Resultados por fecha de inspección", "Daños registrados en cada jornada, divididos por nivel.", g.fecha, "Fecha")}
+    ${planoHTML(list)}
+
+    <section class="rp-card"><h3>Daños severos (riesgo alto)</h3>
+      ${severos.length ? `<p class="rp-sub">${plural(severos.length, "ficha", "fichas")} con nivel severo.</p>${tablaFichasHTML(severos)}` : `<p class="rp-sub">No hay daños severos en los datos analizados.</p>`}
+    </section>
+
+    ${conclusionesHTML()}
+
+    <section class="rp-card"><h3>Registro consolidado de fichas</h3><p class="rp-sub">Detalle de las fichas incluidas en este informe.</p>${tablaFichasHTML(list)}</section>
+    ${state.rp.anexo ? anexoHTML(list) : ""}
+  `;
+}
+function badge2(n){ return `<span class="badge ${nivelInfo(n).cls}">${esc(n)}</span>`; }
+
+/* ---------- Conclusiones ---------- */
+function openConclusiones(){
+  $("#cAnalisis").value = state.informe?.analisis || "";
+  $("#cRecom").value = state.informe?.recomendaciones || "";
+  openModal("mdInforme");
+}
+async function saveConclusiones(ev){
+  ev.preventDefault();
+  const data = { analisis:$("#cAnalisis").value.trim(), recomendaciones:$("#cRecom").value.trim(), actualizado:Date.now() };
+  const btn = $("#btnInformeSave"); btn.disabled = true;
+  try {
+    await store.set(COL_CONFIG, "informe", data);
+    toast("Conclusiones guardadas.", "ok");
+    closeModal("mdInforme");
+  } catch(e){
+    console.error(e);
+    toast("Error al guardar: " + e.message, "err");
+  } finally { btn.disabled = false; }
+}
+
+/* ---------- Tooltip y eventos ---------- */
+function hideTip(){ $("#rpTip").style.display = "none"; }
+function bindReportEvents(){
+  [["#rpBloque","bloque"],["#rpPiso","piso"],["#rpTipo","tipo"],["#rpNivel","nivel"]].forEach(([sel, key]) =>
+    $(sel).addEventListener("change", e => { state.rp[key] = e.target.value; renderReport(); }));
+  $("#rpClear").addEventListener("click", () => { Object.assign(state.rp, { bloque:"", piso:"", tipo:"", nivel:"" }); renderReport(); });
+  $("#rpAnexo").addEventListener("change", e => { state.rp.anexo = e.target.checked; renderReport(); });
+  $("#btnPrint").addEventListener("click", () => window.print());
+  $("#report").addEventListener("click", e => {
+    if(e.target.closest("[data-conclusiones]")) return openConclusiones();
+    const ed = e.target.closest("[data-edit-rp]"); if(ed) openForm(ed.dataset.editRp);
+  });
+  $("#informeForm").addEventListener("submit", saveConclusiones);
+  $("#report").addEventListener("pointermove", e => {
+    const el = e.target.closest("[data-tip]");
+    if(!el) return hideTip();
+    const tip = $("#rpTip");
+    tip.textContent = el.dataset.tip;
+    tip.style.display = "block";
+    tip.style.left = Math.min(e.clientX + 12, window.innerWidth - tip.offsetWidth - 8) + "px";
+    tip.style.top  = Math.max(8, e.clientY - tip.offsetHeight - 10) + "px";
+  });
+  $("#report").addEventListener("pointerleave", hideTip);
+  window.addEventListener("scroll", hideTip, { passive:true });
+}
+
+/* ==========================================================================
    EVENTOS
    ========================================================================== */
 /* ==========================================================================
@@ -1263,6 +1796,8 @@ function bindEvents(){
     $$(".tab").forEach(x => x.classList.toggle("active", x === t));
     $$(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + t.dataset.tab));
     if(t.dataset.tab !== "mapa" && state.addPinMode) togglePinMode(false);
+    document.body.dataset.tab = t.dataset.tab;
+    renderReport();
   }));
 
   // Cerrar modales
@@ -1272,7 +1807,7 @@ function bindEvents(){
     if(id === "mdPick"){ state.pendingPin = null; renderMap(); }
   }));
   $$(".modal-bg").forEach(bg => bg.addEventListener("mousedown", e => {
-    if(e.target === bg && bg.id !== "mdConfirm" && bg.id !== "mdForm" && bg.id !== "mdGeneral"){
+    if(e.target === bg && bg.id !== "mdConfirm" && bg.id !== "mdForm" && bg.id !== "mdGeneral" && bg.id !== "mdInforme"){
       closeModal(bg.id);
       if(bg.id === "mdPick"){ state.pendingPin = null; renderMap(); }
     }
@@ -1288,6 +1823,8 @@ function bindEvents(){
     }
     if(state.addPinMode) togglePinMode(false);
   });
+
+  bindReportEvents();
 
   // Fichas
   $("#btnAdd").addEventListener("click", () => openForm());
@@ -1374,18 +1911,20 @@ async function init(){
 
   store.listen(COL_FICHAS, docs => {
     state.fichas = docs.sort((a, b) => (a.numero || 0) - (b.numero || 0));
-    renderFichas(); renderMap();
+    state.fichasCargadas = true;
+    renderFichas(); renderMap(); renderReport();
     if($("#mdPick").classList.contains("open")) renderPickList();
   }, meta => { lastMeta = meta; refreshConn(); });
 
   store.listen(COL_PINS, docs => {
     state.pins = docs;
-    renderMap(); renderFichas();
+    renderMap(); renderFichas(); renderReport();
     if(state.detailPinId && !docs.find(p => p.id === state.detailPinId) && $("#mdDetail").classList.contains("open")) closeModal("mdDetail");
   }, meta => { lastMeta = meta; refreshConn(); });
 
-  store.listenDoc(COL_CONFIG, "mapa", data => { state.mapa = data; renderMap(); });
-  store.listenDoc(COL_CONFIG, "general", data => { state.general = data; renderGeneral(); });
+  store.listenDoc(COL_CONFIG, "mapa", data => { state.mapa = data; renderMap(); renderReport(); });
+  store.listenDoc(COL_CONFIG, "general", data => { state.general = data; renderGeneral(); renderReport(); });
+  store.listenDoc(COL_CONFIG, "informe", data => { state.informe = data; renderReport(); });
 }
 
 init();
