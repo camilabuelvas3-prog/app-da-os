@@ -1721,7 +1721,6 @@ function revisionHTML(){
     ["Sin nivel de daño",                    f => !NIVEL_KEYS.includes(f.nivel)],
     ["Sin extensión del daño",               f => !f.extension],
     ["Sin fotografías",                      f => !f.fotos?.length],
-    ["Falta foto general, de detalle o con escala", f => f.fotos?.length && TIPOS_FOTO.some(t => !(f.fotosTipo || []).includes(t))],
     ["Sin pin en el mapa",                   f => state.mapa && !state.pins.some(p => p.fichaId === f.id)]
   ];
   const hallazgos = reglas.map(([titulo, falla]) => [titulo, state.fichas.filter(falla)]).filter(([, l]) => l.length);
