@@ -449,7 +449,50 @@
 
   .rp-tip{position:fixed;z-index:400;pointer-events:none;display:none;background:#000e;color:#fff;font-size:12px;padding:5px 9px;border-radius:6px;max-width:280px}
 
+  .rp-revision{padding:12px 16px;border-radius:var(--radius);background:var(--orange-bg);border:1px solid rgba(240,136,62,.35);font-size:13px}
+  .rp-revision.ok{background:var(--green-bg);border-color:rgba(63,185,80,.35)}
+  .rp-revision summary{font-weight:600;cursor:pointer}
+  .rp-revision ul{margin:8px 0 8px 18px;display:flex;flex-direction:column;gap:4px}
+  .rp-revision p{font-size:12px;color:var(--muted)}
+
+  /* ---------- Elementos clicables ---------- */
+  button.rp-hit{background:none;border:none;padding:0;font:inherit;color:inherit;text-align:inherit}
+  button.rp-hit:hover{text-decoration:underline;color:var(--accent)}
+  table.rp.heat td button.rp-hit{display:block;width:100%;margin:-7px -8px;padding:7px 8px;box-sizing:content-box;text-align:center;border-radius:4px}
+  table.rp.heat td button.rp-hit:hover{color:inherit;box-shadow:inset 0 0 0 2px var(--text)}
+  table.rp.heat tbody th button.rp-hit{text-align:left}
+  .rp-bar button,.rp-stack button{border:none;padding:0;font-family:inherit}
+  .rp-bar button{min-width:6px;height:100%}
+  .rp-bar button:last-child{border-radius:0 4px 4px 0}
+  .rp-stack button{border-radius:4px;display:flex;align-items:center;padding-left:8px;min-width:6px;font-size:12.5px;font-weight:600;color:#fff;white-space:nowrap}
+  .rp-stack button.sg-moderado{color:#0b0b0b}
+  .rp-bar button:hover,.rp-stack button:hover{filter:brightness(1.25)}
+  button.rp-kpi{text-align:left;font:inherit;color:inherit}
+  button.rp-kpi:hover{border-color:var(--accent)}
+  .rp-plan button.mark{background:none;border:none;padding:0}
+  .rp-ayuda{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .rp-ayuda svg{width:16px;height:16px;flex-shrink:0;color:var(--accent)}
+
+  .drill-list{display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto;padding-right:4px}
+  .drill-item{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg-2)}
+  .drill-item>img,.drill-item>.noimg{width:84px;height:84px;border-radius:7px;object-fit:cover;flex-shrink:0;background:var(--panel-2);cursor:zoom-in}
+  .drill-item .info{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+  .drill-item .info span:not(.badge){font-size:12px;color:var(--muted)}
+  .drill-item .acciones{display:flex;flex-direction:column;gap:6px;align-items:stretch;flex-shrink:0}
+  .drill-item .acciones small{font-size:11.5px;color:var(--dim);text-align:center}
+
+  .resalto{display:none;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;padding:9px 14px;border-radius:9px;font-size:13px;background:rgba(79,156,249,.12);border:1px solid rgba(79,156,249,.45)}
+  .resalto.show{display:flex}
+  .resalto span{flex:1;min-width:220px}
+  .pin.dim{opacity:.2}
+  .pin.hl{z-index:4}
+  .pin.hl svg{filter:drop-shadow(0 0 4px #fff)}
+  .pin.hl .lbl{opacity:1}
+
   @media (max-width:760px){
+    .drill-item{flex-wrap:wrap}
+    .drill-item>img,.drill-item>.noimg{width:60px;height:60px}
+    .drill-item .acciones{flex-direction:row;width:100%;align-items:center}
     .rp-kpis{grid-template-columns:1fr 1fr}
     .rp-photos{grid-template-columns:1fr 1fr}
     .rp-card{padding:14px}
@@ -486,6 +529,7 @@
     body[data-tab="informe"] .rp-noprint{display:none !important}
     body[data-tab="informe"] main{max-width:none;padding:0}
     #report{display:block}
+    body[data-tab="informe"] button.rp-link{color:inherit;text-decoration:none;font-size:inherit}
     .rp-card{border:none;border-radius:0;padding:0;margin-bottom:20px}
     .rp-card.rp-keep{break-inside:avoid}
     .rp-card>h3,.rp-heats h4,.rp-prose-t{break-after:avoid}
@@ -605,6 +649,11 @@
       </div>
     </div>
     <div class="hint" id="pinHint">Modo <b>Añadir Pin</b> activo: haz clic en el plano donde está el daño y luego selecciona la ficha que quieres vincular. Pulsa <b>Esc</b> o el botón para salir.</div>
+    <div class="resalto" id="resalto">
+      <span id="resaltoTxt"></span>
+      <button type="button" class="btn" id="resaltoVolver">Volver al informe</button>
+      <button type="button" class="btn" id="resaltoQuitar">Quitar resaltado</button>
+    </div>
     <div class="map-stage" id="mapStage"></div>
   </section>
 
@@ -628,6 +677,21 @@
   <span>Autor: <b style="color:var(--muted)">Camila Buelvas Bula</b></span>
 </footer>
 
+<!-- ============ MODAL: FICHAS DE UN GRUPO DEL INFORME ============ -->
+<div class="modal-bg" id="mdDrill">
+  <div class="modal wide">
+    <div class="modal-head">
+      <div><h2 id="drillTitle">Fichas</h2><p class="rp-sub" id="drillSub" style="margin:2px 0 0"></p></div>
+      <button type="button" class="icon-btn" data-close aria-label="Cerrar"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body"><div class="drill-list" id="drillList"></div></div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close>Cerrar</button>
+      <button type="button" class="btn primary" id="drillMapa"><svg><use href="#i-pin"/></svg><span>Ver en el mapa</span></button>
+    </div>
+  </div>
+</div>
+
 <!-- ============ MODAL: FORMULARIO FICHA ============ -->
 <div class="modal-bg" id="mdForm">
   <form class="modal" id="fichaForm" novalidate>
@@ -639,8 +703,8 @@
       <div class="row2">
         <div class="field">
           <label for="fFecha">Fecha <span class="req">*</span></label>
-          <input type="date" id="fFecha" required>
-          <span class="seg-note">Se muestra como dd/mm/aa</span>
+          <input type="date" id="fFecha" value="2026-11-18" readonly required>
+          <span class="seg-note">Fecha única de la inspección: 18/11/26</span>
         </div>
         <div class="field">
           <span class="lab">Bloque <span class="req">*</span></span>
@@ -741,7 +805,7 @@
           <input type="text" id="gEdad" maxlength="60" placeholder="Ej.: 25 años">
         </div>
       </div>
-      <span class="seg-note">La fecha de inspección se registra en cada ficha técnica.</span>
+      <span class="seg-note">Fecha de inspección: 18/11/26.</span>
     </div>
     <div class="modal-foot">
       <button type="button" class="btn" data-close>Cancelar</button>
@@ -760,6 +824,7 @@
     <div class="modal-body" id="detailBody"></div>
     <div class="modal-foot">
       <button type="button" class="btn danger left" id="btnDelPin"><svg><use href="#i-trash"/></svg>Eliminar pin</button>
+      <button type="button" class="btn" id="btnDetailMap" style="display:none"><svg><use href="#i-pin"/></svg>Ver en el mapa</button>
       <button type="button" class="btn" id="btnDetailEdit"><svg><use href="#i-edit"/></svg>Editar ficha</button>
       <button type="button" class="btn primary" data-close>Cerrar</button>
     </div>
@@ -882,6 +947,7 @@ const ELEMENTOS = [
 ];
 const TIPOS_FOTO = ["Foto general", "Foto de detalle", "Foto con escala"];
 const OTRO = "__otro";
+const FECHA_INSPECCION = "2026-11-18";   // fecha única de la inspección (año-mes-día)
 const NIVELES = {
   "Leve":     { cls:"leve",     riesgo:"Riesgo bajo",  color:"#3fb950" },
   "Moderado": { cls:"moderado", riesgo:"Riesgo medio", color:"#f0883e" },
@@ -907,6 +973,8 @@ const state = {
   general: null,
   informe: null,
   fichasCargadas: false,
+  drill: null,             // grupo abierto desde el informe {titulo, ids}
+  resalto: null,           // grupo resaltado en el mapa
   rp: { bloque:"", piso:"", tipo:"", nivel:"", anexo:true }   // filtros del informe
 };
 
@@ -1146,7 +1214,7 @@ function openForm(id=null){
   $("#formTitle").textContent = f ? `Editar ficha ${codeOf(f)}` : "Nueva ficha técnica";
   $("#btnSave").textContent   = f ? "Guardar cambios" : "Guardar ficha";
   $("#fichaForm").reset();
-  $("#fFecha").value = f?.fecha || new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+  $("#fFecha").value = FECHA_INSPECCION;
   if(f?.bloque) $(`#bl-${f.bloque}`).checked = true;
   if(f){
     if(TIPOLOGIAS.includes(f.tipologia)){ $("#fTipo").value = f.tipologia; $("#fTipoOtro").style.display = "none"; }
@@ -1273,6 +1341,7 @@ function renderMap(){
   $("#countPins").textContent = state.pins.length;
   $("#btnMapUploadTxt").textContent = state.mapa ? "Cambiar plano" : "Cargar plano";
   $("#btnPinMode").disabled = !state.mapa;
+  renderResalto();
   const stage = $("#mapStage");
   if(!state.mapa){
     if(state.addPinMode) togglePinMode(false);
@@ -1290,12 +1359,14 @@ function renderMap(){
     const f = fichaById(p.fichaId);
     const color = f ? nivelInfo(f.nivel).color : "#8b98a8";
     const lbl = f ? `${codeOf(f)} · ${f.tipologia}` : "Ficha no encontrada";
-    return `<button class="pin" style="left:${p.x}%;top:${p.y}%" data-pin="${p.id}">${pinSVG(color)}<span class="lbl">${esc(lbl)}</span></button>`;
+    const marca = state.resalto ? (state.resalto.ids.includes(p.fichaId) ? " hl" : " dim") : "";
+    return `<button class="pin${marca}" style="left:${p.x}%;top:${p.y}%" data-pin="${p.id}">${pinSVG(color)}<span class="lbl">${esc(lbl)}</span></button>`;
   }).join("") + (state.pendingPin ? `<div class="pin temp" style="left:${state.pendingPin.x}%;top:${state.pendingPin.y}%">${pinSVG("#4f9cf9")}</div>` : "");
 }
 
 function togglePinMode(force){
   state.addPinMode = typeof force === "boolean" ? force : !state.addPinMode;
+  if(state.addPinMode) state.resalto = null;
   if(state.addPinMode && !state.fichas.length){
     state.addPinMode = false;
     toast("Primero crea al menos una ficha técnica para vincularla.", "err");
@@ -1375,6 +1446,20 @@ function openPinDetail(pinId){
   $("#detailTitle").textContent = f ? `Ficha técnica ${codeOf(f)}` : "Pin sin ficha";
   $("#detailBody").innerHTML = f ? detailHTML(f) : `<p style="color:var(--muted)">La ficha vinculada a este pin ya no existe. Puedes eliminar el pin.</p>`;
   $("#btnDetailEdit").style.display = f ? "" : "none";
+  $("#btnDelPin").style.display = "";
+  $("#btnDetailMap").style.display = "none";
+  openModal("mdDetail");
+}
+
+function openFichaDetail(id){
+  const f = fichaById(id); if(!f) return;
+  state.detailPinId = null;
+  state.detailFichaId = id;
+  $("#detailTitle").textContent = `Ficha técnica ${codeOf(f)}`;
+  $("#detailBody").innerHTML = detailHTML(f);
+  $("#btnDetailEdit").style.display = "";
+  $("#btnDelPin").style.display = "none";
+  $("#btnDetailMap").style.display = pinsDe([id]).length ? "" : "none";
   openModal("mdDetail");
 }
 
@@ -1447,8 +1532,7 @@ const DIM = {
   tipo:     f => textoDim(f.tipologia, TIPOLOGIAS),
   elemento: f => textoDim(f.elemento, ELEMENTOS),
   bloque:   f => ({ label:"Bloque " + (f.bloque || "?"), orden:["D","E","F"].indexOf(f.bloque) }),
-  piso:     f => pisoDe(f.ubicacion),
-  fecha:    f => ({ label:fmtFecha(f.fecha), orden:Number(String(f.fecha || "").replace(/-/g, "")) || 0 })
+  piso:     f => pisoDe(f.ubicacion)
 };
 
 function agrupar(list, dim, { porCantidad=false, fijos=[] }={}){
@@ -1493,6 +1577,16 @@ function fillReportFilters(){
 }
 
 /* ---------- Componentes ---------- */
+/* Cada elemento clicable guarda aquí el grupo de fichas que representa */
+let drills = [];
+function drill(titulo, items){
+  drills.push({ titulo, ids:items.map(f => f.id) });
+  return `data-drill="${drills.length - 1}"`;
+}
+const celda = (valor, titulo, items) => items.length
+  ? `<button type="button" class="rp-hit" ${drill(titulo, items)} title="Ver ${plural(items.length, "ficha", "fichas")}">${valor}</button>` : valor;
+const codigoHTML = f => `<button type="button" class="rp-link" data-ver="${esc(f.id)}" title="Ver ficha">${codeOf(f)}</button>`;
+const deNivel = (items, k) => items.filter(f => f.nivel === k);
 const leyendaHTML = () => `<div class="rp-legend">${NIVEL_KEYS.map(n => `<span><i class="sg-${NIVELES[n].cls}"></i>${n} · ${NIVELES[n].riesgo.toLowerCase()}</span>`).join("")}</div>`;
 
 function barrasHTML(groups, total, titulo){
@@ -1502,12 +1596,15 @@ function barrasHTML(groups, total, titulo){
     const partes = [...NIVEL_KEYS.map(k => [k, NIVELES[k].cls, countNivel(g.items, k)])];
     const otros = n - partes.reduce((a, p) => a + p[2], 0);
     if(otros) partes.push(["Sin nivel", "na", otros]);
-    const barra = partes.filter(p => p[2]).map(([k, cls, c]) =>
-      `<div class="sg-${cls}" style="flex:${c} 1 0" data-tip="${esc(`${g.label} · ${k}: ${c} de ${n}`)}"></div>`).join("");
-    return `<tr><th scope="row">${esc(g.label)}</th>
+    const barra = partes.filter(p => p[2]).map(([k, cls, c]) => {
+      const items = k === "Sin nivel" ? g.items.filter(f => !NIVEL_KEYS.includes(f.nivel)) : deNivel(g.items, k);
+      const t = `${g.label} · ${k}`;
+      return `<button type="button" class="sg-${cls}" style="flex:${c} 1 0" ${drill(t, items)} aria-label="${esc(`${t}: ver ${c} de ${n}`)}" data-tip="${esc(`${t}: ${c} de ${n} · clic para ver`)}"></button>`;
+    }).join("");
+    return `<tr><th scope="row">${celda(esc(g.label), g.label, g.items)}</th>
       <td class="barcell">${n ? `<div class="rp-bar" style="width:${(n / max * 100).toFixed(2)}%">${barra}</div>` : ""}</td>
-      ${NIVEL_KEYS.map(k => `<td class="num">${countNivel(g.items, k)}</td>`).join("")}
-      <td class="num tot">${n}</td><td class="num">${pct(n, total)}</td></tr>`;
+      ${NIVEL_KEYS.map(k => `<td class="num">${celda(countNivel(g.items, k), `${g.label} · ${k}`, deNivel(g.items, k))}</td>`).join("")}
+      <td class="num tot">${celda(n, g.label, g.items)}</td><td class="num">${pct(n, total)}</td></tr>`;
   }).join("");
   const todos = groups.flatMap(g => g.items);
   return `${leyendaHTML()}<div class="rp-scroll"><table class="rp bars">
@@ -1520,14 +1617,14 @@ function barrasHTML(groups, total, titulo){
 function cruceHTML(titulo, list, dimF, dimC, nombreF, optF={}, optC={}){
   const filas = agrupar(list, dimF, optF);
   const cols  = agrupar(list, dimC, optC);
-  const matriz = filas.map(r => cols.map(c => r.items.filter(f => norm(dimC(f).label) === c.key).length));
-  const max = Math.max(1, ...matriz.flat());
+  const matriz = filas.map(r => cols.map(c => r.items.filter(f => norm(dimC(f).label) === c.key)));
+  const max = Math.max(1, ...matriz.flat().map(x => x.length));
   const paso = v => v ? Math.max(1, Math.ceil(v / max * 5)) : 0;
   return `<div class="rp-heat-block"><h4>${titulo}</h4><div class="rp-scroll"><table class="rp heat">
     <thead><tr><th>${nombreF}</th>${cols.map(c => `<th>${esc(c.label)}</th>`).join("")}<th>Total</th></tr></thead>
-    <tbody>${filas.map((r, i) => `<tr><th scope="row">${esc(r.label)}</th>${matriz[i].map((v, j) =>
-      `<td class="h${paso(v)}" data-tip="${esc(`${r.label} × ${cols[j].label}: ${v}`)}">${v}</td>`).join("")}<td class="tot">${r.items.length}</td></tr>`).join("")}</tbody>
-    <tfoot><tr><th scope="row">Total</th>${cols.map(c => `<td>${c.items.length}</td>`).join("")}<td>${list.length}</td></tr></tfoot>
+    <tbody>${filas.map((r, i) => `<tr><th scope="row">${celda(esc(r.label), r.label, r.items)}</th>${matriz[i].map((items, j) =>
+      `<td class="h${paso(items.length)}" data-tip="${esc(`${r.label} × ${cols[j].label}: ${items.length}${items.length ? " · clic para ver" : ""}`)}">${celda(items.length, `${r.label} × ${cols[j].label}`, items)}</td>`).join("")}<td class="tot">${celda(r.items.length, r.label, r.items)}</td></tr>`).join("")}</tbody>
+    <tfoot><tr><th scope="row">Total</th>${cols.map(c => `<td>${celda(c.items.length, c.label, c.items)}</td>`).join("")}<td>${celda(list.length, "Todas las fichas del informe", list)}</td></tr></tfoot>
   </table></div></div>`;
 }
 
@@ -1535,16 +1632,17 @@ function resumenHTML(list, g){
   const total = list.length;
   const nL = countNivel(list, "Leve"), nM = countNivel(list, "Moderado"), nS = countNivel(list, "Severo");
   const tipo = lideres(g.tipo), bloque = lideres(g.bloque), piso = lideres(g.piso), elem = lideres(g.elemento);
-  const kpi = (titulo, valor, nota) => `<div class="rp-kpi"><span>${titulo}</span><b>${esc(valor)}</b><small>${esc(nota)}</small></div>`;
-  const lider = (titulo, l) => kpi(titulo, l.nombres.length ? unir(l.nombres) : "—",
-    l.max ? `${plural(l.max, "registro", "registros")}${l.nombres.length > 1 ? " cada uno" : ""} · ${pct(l.max, total)}` : "Sin información");
+  const kpi = (titulo, valor, nota, items=[]) => {
+    const cuerpo = `<span>${titulo}</span><b>${esc(valor)}</b><small>${esc(nota)}</small>`;
+    return items.length ? `<button type="button" class="rp-kpi" ${drill(`${titulo}: ${valor}`, items)}>${cuerpo}</button>` : `<div class="rp-kpi">${cuerpo}</div>`;
+  };
+  const lider = (titulo, l, grupos) => kpi(titulo, l.nombres.length ? unir(l.nombres) : "—",
+    l.max ? `${plural(l.max, "registro", "registros")}${l.nombres.length > 1 ? " cada uno" : ""} · ${pct(l.max, total)}` : "Sin información",
+    grupos.filter(x => l.nombres.includes(x.label)).flatMap(x => x.items));
 
-  const fechas = list.map(f => f.fecha).filter(Boolean).sort();
   const bloques = g.bloque.filter(b => b.items.length).map(b => b.label.replace("Bloque ", ""));
-  const periodo = !fechas.length ? "" : fechas[0] === fechas[fechas.length-1]
-    ? `, inspeccionados el ${fmtFecha(fechas[0])}` : `, inspeccionados entre el ${fmtFecha(fechas[0])} y el ${fmtFecha(fechas[fechas.length-1])}`;
   const p = [];
-  p.push(`Se ${total === 1 ? "analizó" : "analizaron"} <b>${plural(total, "daño", "daños")}</b> en ${bloques.length === 1 ? "el bloque" : "los bloques"} ${esc(unir(bloques))}${periodo}. Por nivel de daño: ${plural(nL, "leve", "leves")} (${pct(nL, total)}), ${plural(nM, "moderado", "moderados")} (${pct(nM, total)}) y ${plural(nS, "severo", "severos")} (${pct(nS, total)}).`);
+  p.push(`Se ${total === 1 ? "analizó" : "analizaron"} <b>${plural(total, "daño", "daños")}</b> en ${bloques.length === 1 ? "el bloque" : "los bloques"} ${esc(unir(bloques))}, inspeccionados el ${fmtFecha(FECHA_INSPECCION)}. Por nivel de daño: ${plural(nL, "leve", "leves")} (${pct(nL, total)}), ${plural(nM, "moderado", "moderados")} (${pct(nM, total)}) y ${plural(nS, "severo", "severos")} (${pct(nS, total)}).`);
   const frases = [];
   const frase = (l, uno, varios) => { if(l.nombres.length) frases.push(`${l.nombres.length > 1 ? varios : uno} <b>${esc(unir(l.nombres))}</b> (${l.max} de ${total}${l.nombres.length > 1 ? " cada caso" : ""})`); };
   frase(tipo,   "Tipología más frecuente:", "Tipologías más frecuentes:");
@@ -1559,12 +1657,12 @@ function resumenHTML(list, g){
   } else p.push("No se registran daños de nivel severo en los datos analizados.");
 
   return `<div class="rp-kpis">
-      ${kpi("Daños registrados", String(total), `${plural(bloques.length, "bloque", "bloques")} con registros`)}
-      ${kpi("Daños severos", String(nS), `${pct(nS, total)} del total`)}
-      ${lider("Tipología más frecuente", tipo)}
-      ${lider("Bloque con más registros", bloque)}
-      ${lider("Piso con más registros", piso)}
-      ${lider("Elemento con más daños", elem)}
+      ${kpi("Daños registrados", String(total), `${plural(bloques.length, "bloque", "bloques")} con registros`, list)}
+      ${kpi("Daños severos", String(nS), `${pct(nS, total)} del total`, deNivel(list, "Severo"))}
+      ${lider("Tipología más frecuente", tipo, g.tipo)}
+      ${lider("Bloque con más registros", bloque, g.bloque)}
+      ${lider("Piso con más registros", piso, g.piso)}
+      ${lider("Elemento con más daños", elem, g.elemento)}
     </div><div class="rp-text">${p.map(x => `<p>${x}</p>`).join("")}</div>`;
 }
 
@@ -1576,16 +1674,17 @@ function planoHTML(list){
   return `<section class="rp-card rp-keep"><h3>Localización de daños en el plano</h3>
     <p class="rp-sub">${plural(pins.length, "pin ubicado", "pines ubicados")}. El color indica el nivel de daño.${sinPin.length ? ` Sin ubicar en el plano: ${plural(sinPin.length, "ficha", "fichas")} (${sinPin.map(codeOf).join(", ")}).` : ""}</p>
     ${leyendaHTML()}
+    <button type="button" class="btn rp-noprint" ${drill("Fichas del informe", list)}><svg><use href="#i-pin"/></svg>Ver lista y mapa interactivo</button>
     <div class="rp-plan"><img src="${esc(state.mapa.imagen)}" alt="Plano de los bloques D, E y F">${pins.map(p => {
       const f = ids.get(p.fichaId);
-      return `<span class="mark" style="left:${Number(p.x)}%;top:${Number(p.y)}%" data-tip="${esc(`${codeOf(f)} · ${f.tipologia} · ${f.nivel}`)}">${pinSVG(`var(--sev-${f.nivel === "Leve" ? "leve" : f.nivel === "Moderado" ? "mod" : f.nivel === "Severo" ? "sev" : "na"})`)}<b>${codeOf(f)}</b></span>`;
+      return `<button type="button" class="mark" data-ver="${esc(f.id)}" style="left:${Number(p.x)}%;top:${Number(p.y)}%" data-tip="${esc(`${codeOf(f)} · ${f.tipologia} · ${f.nivel}`)}">${pinSVG(`var(--sev-${f.nivel === "Leve" ? "leve" : f.nivel === "Moderado" ? "mod" : f.nivel === "Severo" ? "sev" : "na"})`)}<b>${codeOf(f)}</b></button>`;
     }).join("")}</div></section>`;
 }
 
 function tablaFichasHTML(list){
   return `<div class="rp-scroll"><table class="rp">
-    <thead><tr><th>Código</th><th>Fecha</th><th>Bloque</th><th>Piso</th><th>Elemento</th><th>Ubicación</th><th>Tipología</th><th>Extensión</th><th>Nivel</th></tr></thead>
-    <tbody>${list.map(f => `<tr><td class="mono">${codeOf(f)}</td><td class="mono">${fmtFecha(f.fecha)}</td><td>${esc(f.bloque)}</td><td>${esc(DIM.piso(f).label)}</td><td>${esc(f.elemento || "—")}</td><td>${esc(f.ubicacion || "—")}</td><td>${esc(f.tipologia)}</td><td>${esc(f.extension || "—")}</td><td>${esc(f.nivel)}</td></tr>`).join("")}</tbody>
+    <thead><tr><th>Código</th><th>Bloque</th><th>Piso</th><th>Elemento</th><th>Ubicación</th><th>Tipología</th><th>Extensión</th><th>Nivel</th></tr></thead>
+    <tbody>${list.map(f => `<tr><td>${codigoHTML(f)}</td><td>${esc(f.bloque)}</td><td>${esc(DIM.piso(f).label)}</td><td>${esc(f.elemento || "—")}</td><td>${esc(f.ubicacion || "—")}</td><td>${esc(f.tipologia)}</td><td>${esc(f.extension || "—")}</td><td>${esc(f.nivel)}</td></tr>`).join("")}</tbody>
   </table></div>`;
 }
 
@@ -1593,8 +1692,8 @@ function anexoHTML(list){
   return `<section class="rp-card"><h3>Anexo fotográfico</h3>
     <p class="rp-sub">Registro fotográfico de cada ficha.</p>
     ${list.map(f => `<div class="rp-ficha">
-      <div class="rp-ficha-head"><span class="code">${codeOf(f)}</span><b>${esc(f.tipologia)}</b>${badge(f.nivel)}</div>
-      <p>Bloque ${esc(f.bloque)} · ${esc(DIM.piso(f).label)} · ${esc(f.elemento || "Elemento sin especificar")} · ${fmtFecha(f.fecha)}${f.ubicacion ? ` · Ubicación: ${esc(f.ubicacion)}` : ""}${f.extension ? ` · Extensión: ${esc(f.extension)}` : ""}${f.observaciones ? `<br>Observaciones: ${esc(f.observaciones)}` : ""}</p>
+      <div class="rp-ficha-head">${codigoHTML(f)}<b>${esc(f.tipologia)}</b>${badge(f.nivel)}</div>
+      <p>Bloque ${esc(f.bloque)} · ${esc(DIM.piso(f).label)} · ${esc(f.elemento || "Elemento sin especificar")}${f.ubicacion ? ` · Ubicación: ${esc(f.ubicacion)}` : ""}${f.extension ? ` · Extensión: ${esc(f.extension)}` : ""}${f.observaciones ? `<br>Observaciones: ${esc(f.observaciones)}` : ""}</p>
       <div class="rp-photos">${(f.fotos || []).map((src, i) => `<figure><img src="${esc(src)}" alt="Foto ${i+1} de ${codeOf(f)}" data-zoom><figcaption>${esc((f.fotosTipo || [])[i] || "Foto " + (i+1))}</figcaption></figure>`).join("")}</div>
     </div>`).join("")}
   </section>`;
@@ -1611,7 +1710,29 @@ function conclusionesHTML(){
   </section>`;
 }
 
+/* Datos que faltan o que el informe no logra identificar (solo en pantalla) */
+function revisionHTML(){
+  const reglas = [
+    ["Piso no identificado en la ubicación", f => f.ubicacion && DIM.piso(f).label === SIN_PISO],
+    ["Sin ubicación del daño",               f => !f.ubicacion],
+    ["Sin elemento estructural",             f => !f.elemento],
+    ["Sin tipología",                        f => !f.tipologia],
+    ["Sin bloque",                           f => !f.bloque],
+    ["Sin nivel de daño",                    f => !NIVEL_KEYS.includes(f.nivel)],
+    ["Sin extensión del daño",               f => !f.extension],
+    ["Sin fotografías",                      f => !f.fotos?.length],
+    ["Falta foto general, de detalle o con escala", f => f.fotos?.length && TIPOS_FOTO.some(t => !(f.fotosTipo || []).includes(t))],
+    ["Sin pin en el mapa",                   f => state.mapa && !state.pins.some(p => p.fichaId === f.id)]
+  ];
+  const hallazgos = reglas.map(([titulo, falla]) => [titulo, state.fichas.filter(falla)]).filter(([, l]) => l.length);
+  if(!hallazgos.length) return `<aside class="rp-revision ok rp-noprint"><b>Revisión de datos:</b> no se encontraron datos faltantes ni sin identificar.</aside>`;
+  return `<aside class="rp-revision rp-noprint"><details open><summary>Datos por revisar</summary>
+    <ul>${hallazgos.map(([titulo, l]) => `<li><b>${titulo} (${l.length}):</b> ${l.map(f => `<button type="button" class="rp-link" data-edit-rp="${esc(f.id)}" title="Editar ficha">${codeOf(f)}</button>`).join(", ")}</li>`).join("")}</ul>
+    <p>Haz clic en un código para corregir la ficha. Este cuadro no sale en el PDF.</p></details></aside>`;
+}
+
 function renderReport(){
+  if($("#mdDrill").classList.contains("open")) renderDrill();
   if(!$("#view-informe").classList.contains("active")) return;
   fillReportFilters();
   hideTip();
@@ -1631,12 +1752,12 @@ function renderReport(){
   }
 
   const total = list.length;
+  drills = [];
   const g = {
     tipo:     agrupar(list, DIM.tipo, { porCantidad:true }),
     bloque:   agrupar(list, DIM.bloque, { fijos: (state.rp.bloque ? [state.rp.bloque] : ["D","E","F"]).map(b => DIM.bloque({ bloque:b })) }),
     piso:     agrupar(list, DIM.piso),
-    elemento: agrupar(list, DIM.elemento, { porCantidad:true }),
-    fecha:    agrupar(list, DIM.fecha)
+    elemento: agrupar(list, DIM.elemento, { porCantidad:true })
   };
 
   const gen = state.general || {};
@@ -1651,9 +1772,11 @@ function renderReport(){
     `<section class="rp-card rp-keep"><h3>${titulo}</h3><p class="rp-sub">${sub}</p>${barrasHTML(grupos, total, col)}${extra}</section>`;
 
   box.innerHTML = `
+    <p class="rp-ayuda rp-noprint"><svg><use href="#i-pin"/></svg>Haz clic en una barra, número o celda para ver sus fichas y ubicarlas en el mapa.</p>
+    ${revisionHTML()}
     <section class="rp-card rp-cover">
       <h2>Informe de resultados · Identificación de daños en los bloques D, E y F</h2>
-      <p class="rp-sub">Universidad del Norte · Autor: Camila Buelvas Bula · Generado el ${fechaLarga(new Date())}</p>
+      <p class="rp-sub">Universidad del Norte · Autor: Camila Buelvas Bula · Fecha de inspección: ${fmtFecha(FECHA_INSPECCION)} · Generado el ${fechaLarga(new Date())}</p>
       ${datos.length ? `<dl class="gen-grid">${datos.map(([k, label]) => `<div><dt>${label}</dt><dd>${esc(gen[k])}</dd></div>`).join("")}</dl>` : `<p class="gen-empty rp-noprint">Completa los datos generales en la pestaña Fichas Técnicas para que aparezcan en el informe.</p>`}
       ${filtros.length ? `<p class="rp-filters">Informe parcial. Filtros aplicados: ${esc(filtros.join(" · "))} (${total} de ${state.fichas.length} fichas).</p>` : ""}
     </section>
@@ -1663,9 +1786,9 @@ function renderReport(){
     <section class="rp-card rp-keep"><h3>Distribución por nivel de daño</h3>
       <p class="rp-sub">Proporción de daños según su severidad.</p>
       <div class="rp-stack">${NIVEL_KEYS.map(k => { const c = countNivel(list, k); if(!c) return ""; const s = c / total;
-        return `<div class="sg-${NIVELES[k].cls}" style="flex:${c} 1 0" data-tip="${k}: ${c} (${pct(c, total)})">${s >= 0.08 ? pct(c, total) : ""}</div>`; }).join("")}</div>
+        return `<button type="button" class="sg-${NIVELES[k].cls}" style="flex:${c} 1 0" ${drill("Nivel " + k, deNivel(list, k))} aria-label="Ver ${c} fichas de nivel ${k}" data-tip="${k}: ${c} (${pct(c, total)}) · clic para ver">${s >= 0.08 ? pct(c, total) : ""}</button>`; }).join("")}</div>
       <div class="rp-scroll"><table class="rp"><thead><tr><th>Nivel</th><th>Riesgo</th><th class="num">Daños</th><th class="num">%</th></tr></thead>
-      <tbody>${NIVEL_KEYS.map(k => `<tr><th scope="row">${badge2(k)}</th><td>${NIVELES[k].riesgo}</td><td class="num">${countNivel(list, k)}</td><td class="num">${pct(countNivel(list, k), total)}</td></tr>`).join("")}</tbody></table></div>
+      <tbody>${NIVEL_KEYS.map(k => `<tr><th scope="row">${badge2(k)}</th><td>${NIVELES[k].riesgo}</td><td class="num">${celda(countNivel(list, k), "Nivel " + k, deNivel(list, k))}</td><td class="num">${pct(countNivel(list, k), total)}</td></tr>`).join("")}</tbody></table></div>
     </section>
 
     ${barras("Resultados por tipología de daño", "Ordenadas de mayor a menor número de registros; cada barra se divide por nivel de daño.", g.tipo, "Tipología",
@@ -1685,7 +1808,6 @@ function renderReport(){
       </div>
     </section>
 
-    ${barras("Resultados por fecha de inspección", "Daños registrados en cada jornada, divididos por nivel.", g.fecha, "Fecha")}
     ${planoHTML(list)}
 
     <section class="rp-card"><h3>Daños severos (riesgo alto)</h3>
@@ -1699,6 +1821,56 @@ function renderReport(){
   `;
 }
 function badge2(n){ return `<span class="badge ${nivelInfo(n).cls}">${esc(n)}</span>`; }
+
+/* ---------- Detalle de un grupo y ubicación en el mapa ---------- */
+const pinsDe = ids => state.mapa ? state.pins.filter(p => ids.includes(p.fichaId)) : [];
+
+function renderDrill(){
+  if(!state.drill) return;
+  const fichas = state.drill.ids.map(fichaById).filter(Boolean);
+  const ubicadas = fichas.filter(f => pinsDe([f.id]).length);
+  $("#drillTitle").textContent = state.drill.titulo;
+  $("#drillSub").textContent = `${plural(fichas.length, "ficha", "fichas")} · ${plural(ubicadas.length, "ubicada", "ubicadas")} en el mapa`;
+  $("#drillMapa").disabled = !ubicadas.length;
+  $("#drillMapa span").textContent = ubicadas.length ? `Ver en el mapa (${ubicadas.length})` : "Sin ubicación en el mapa";
+  $("#drillList").innerHTML = fichas.length ? fichas.map(f => `
+    <div class="drill-item">
+      ${f.fotos?.[0] ? `<img src="${esc(f.fotos[0])}" alt="Foto de ${codeOf(f)}" data-zoom>` : `<div class="noimg"></div>`}
+      <div class="info"><b>${codeOf(f)} · ${esc(f.tipologia)}</b>
+        <span>Bloque ${esc(f.bloque)} · ${esc(DIM.piso(f).label)} · ${esc(f.elemento || "Elemento sin especificar")}</span>
+        <span>${esc(f.ubicacion || "Ubicación sin especificar")}</span>
+        ${badge(f.nivel)}</div>
+      <div class="acciones">
+        <button type="button" class="btn" data-ver="${esc(f.id)}">Ver ficha</button>
+        ${pinsDe([f.id]).length ? `<button type="button" class="btn" data-mapa="${esc(f.id)}"><svg><use href="#i-pin"/></svg>En el mapa</button>` : `<small>Sin pin en el mapa</small>`}
+      </div>
+    </div>`).join("") : `<p style="color:var(--muted)">Estas fichas ya no existen.</p>`;
+}
+function openDrill(grupo){
+  if(!grupo) return;
+  state.drill = grupo;
+  renderDrill();
+  openModal("mdDrill");
+  $("#drillList").scrollTop = 0;
+}
+function irAlMapa(titulo, ids){
+  if(!pinsDe(ids).length) return toast("Estas fichas no tienen pin en el mapa.", "err");
+  const origen = $("#mdDrill").classList.contains("open") ? state.drill : { titulo, ids };
+  ["mdDetail","mdDrill"].forEach(closeModal);
+  $('.tab[data-tab="mapa"]').click();
+  state.resalto = { titulo, ids, origen };
+  renderMap();
+  requestAnimationFrame(() => $(".map-wrap .pin.hl")?.scrollIntoView({ block:"center", inline:"center", behavior:"smooth" }));
+}
+function renderResalto(){
+  const r = state.resalto;
+  $("#resalto").classList.toggle("show", Boolean(r));
+  if(!r) return;
+  const fichas = r.ids.map(fichaById).filter(Boolean);
+  const sin = fichas.filter(f => !pinsDe([f.id]).length);
+  $("#resaltoTxt").textContent = `Resaltando ${r.titulo}: ${plural(fichas.length - sin.length, "ficha ubicada", "fichas ubicadas")} de ${fichas.length}.`
+    + (sin.length ? ` Sin pin: ${sin.map(codeOf).join(", ")}.` : "") + " Haz clic en un pin para ver su ficha.";
+}
 
 /* ---------- Conclusiones ---------- */
 function openConclusiones(){
@@ -1730,9 +1902,24 @@ function bindReportEvents(){
   $("#btnPrint").addEventListener("click", () => window.print());
   $("#report").addEventListener("click", e => {
     if(e.target.closest("[data-conclusiones]")) return openConclusiones();
+    const dr = e.target.closest("[data-drill]"); if(dr){ hideTip(); return openDrill(drills[+dr.dataset.drill]); }
+    const ver = e.target.closest("[data-ver]"); if(ver){ hideTip(); return openFichaDetail(ver.dataset.ver); }
     const ed = e.target.closest("[data-edit-rp]"); if(ed) openForm(ed.dataset.editRp);
   });
   $("#informeForm").addEventListener("submit", saveConclusiones);
+  $("#drillList").addEventListener("click", e => {
+    const ver = e.target.closest("[data-ver]"); if(ver) return openFichaDetail(ver.dataset.ver);
+    const mapa = e.target.closest("[data-mapa]");
+    if(mapa){ const f = fichaById(mapa.dataset.mapa); if(f) irAlMapa(codeOf(f), [f.id]); }
+  });
+  $("#drillMapa").addEventListener("click", () => irAlMapa(state.drill.titulo, state.drill.ids));
+  $("#btnDetailMap").addEventListener("click", () => { const f = fichaById(state.detailFichaId); if(f) irAlMapa(codeOf(f), [f.id]); });
+  $("#resaltoQuitar").addEventListener("click", () => { state.resalto = null; renderMap(); });
+  $("#resaltoVolver").addEventListener("click", () => {
+    const grupo = state.resalto;
+    $('.tab[data-tab="informe"]').click();
+    if(grupo) openDrill(grupo.origen || grupo);
+  });
   $("#report").addEventListener("pointermove", e => {
     const el = e.target.closest("[data-tip]");
     if(!el) return hideTip();
@@ -1796,6 +1983,7 @@ function bindEvents(){
     $$(".tab").forEach(x => x.classList.toggle("active", x === t));
     $$(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + t.dataset.tab));
     if(t.dataset.tab !== "mapa" && state.addPinMode) togglePinMode(false);
+    if(t.dataset.tab !== "mapa" && state.resalto){ state.resalto = null; renderMap(); }
     document.body.dataset.tab = t.dataset.tab;
     renderReport();
   }));
@@ -1910,7 +2098,7 @@ async function init(){
   refreshConn();
 
   store.listen(COL_FICHAS, docs => {
-    state.fichas = docs.sort((a, b) => (a.numero || 0) - (b.numero || 0));
+    state.fichas = docs.map(f => ({ ...f, fecha:FECHA_INSPECCION })).sort((a, b) => (a.numero || 0) - (b.numero || 0));
     state.fichasCargadas = true;
     renderFichas(); renderMap(); renderReport();
     if($("#mdPick").classList.contains("open")) renderPickList();
